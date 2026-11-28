@@ -1,0 +1,35 @@
+part2/backend/app/main.py
+  h_19ce13e54ae879 64
+  h_19ce13e54ae879 5-6,12,21,32-56,58-61,65,128-139
+DECISIONS.md
+  h_19ce13e54ae879 52-55
+README.md
+  h_19ce13e54ae879 121-122,152
+part2/backend/app/analytics.py
+  h_19ce13e54ae879 7,11,15-20,23-26,28-41,49-52,54-65,67-69,73-79,81-130,380-383,396,451-458,463-466,470,481,487-490,494-501,550,584-587,591-598,607-610,615,645,650-653,657-663,730,736-749
+part2/backend/app/checks.py
+  h_19ce13e54ae879 6,8,16-18,21-39,41-45,47-69,81,89-91,96-100,128-130,136-143,305,339-344
+part2/backend/app/db.py
+  h_19ce13e54ae879 94
+part2/backend/tests/test_checks_and_metrics.py
+  h_19ce13e54ae879 310-320
+part2/frontend/src/app/page.tsx
+  h_19ce13e54ae879 17,22,71-72,74-79,82-92,94-119,237,242,267-269
+part2/frontend/src/components/TopBar.tsx
+  h_19ce13e54ae879 41-42,110-117,120
+part2/frontend/src/lib/api.ts
+  h_19ce13e54ae879 4,21-25,27-55,58-76
+part2/frontend/src/lib/types.ts
+  h_19ce13e54ae879 291-298
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6798055e7caf8889e62c7ab7251f58d42ea93aa1",
+  "prompts": {},
+  "humans": {
+    "h_19ce13e54ae879": {
+      "author": "devcool20 <sharmadivyanshu265@gmail.com>"
+    }
+  }
+}
