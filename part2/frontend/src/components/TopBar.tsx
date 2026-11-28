@@ -57,9 +57,9 @@ export function TopBar({
 
   return (
     <div className="fixed top-3 left-3 right-3 sm:left-6 sm:right-6 z-40 pointer-events-none">
-      <header className="pointer-events-auto w-full max-w-[1360px] mx-auto h-14 px-3 sm:px-4 rounded-[18px] bg-white/85 backdrop-blur-2xl border border-black/[0.08] shadow-[0_8px_28px_rgba(17,24,39,0.07),0_1px_2px_rgba(17,24,39,0.04)] flex items-center justify-between gap-3">
+      <header className="pointer-events-auto w-full max-w-[1360px] mx-auto h-14 px-3 sm:px-4 rounded-[18px] bg-white/85 backdrop-blur-2xl border border-black/[0.08] shadow-[0_8px_28px_rgba(17,24,39,0.07),0_1px_2px_rgba(17,24,39,0.04)] flex md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between gap-3">
         {/* Clean Minimal Brand Lockup */}
-        <div className="group flex items-center gap-2.5 min-w-0 cursor-default">
+        <div className="group flex items-center gap-2.5 min-w-0 cursor-default md:justify-self-start">
           <PeakfuelMonogram className="w-9 h-9 shrink-0 shadow-[0_3px_12px_rgba(0,122,255,0.22)] group-hover:scale-[1.04] transition-transform duration-200 rounded-[10px]" />
           <div className="flex flex-col min-w-0">
             <span className="text-[15px] font-bold tracking-[-0.02em] text-text-primary leading-none">
@@ -71,10 +71,10 @@ export function TopBar({
           </div>
         </div>
 
-        {/* Animated Sliding City Control */}
+        {/* Animated Sliding City Control (mathematically centered on md+) */}
         <nav
           aria-label="City filter"
-          className="relative flex items-center bg-black/[0.055] border border-black/[0.04] p-1 rounded-full shrink-0"
+          className="relative flex items-center bg-black/[0.055] border border-black/[0.04] p-1 rounded-full shrink-0 md:justify-self-center"
         >
           {pillStyle.ready && (
             <span
@@ -114,14 +114,14 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenTrust}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/[0.03] border border-black/[0.06] hover:bg-black/[0.055] transition-all text-text-primary shrink-0"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/[0.03] border border-black/[0.06] hover:bg-black/[0.055] transition-all text-text-primary shrink-0 md:justify-self-end whitespace-nowrap"
         >
           <TrustShieldSymbol
             degraded={trust?.trust_status === "degraded"}
             isLoading={isLoading}
             className="w-4 h-4 shrink-0"
           />
-          <span className="text-[12px] font-medium hidden lg:inline tnum">
+          <span className="text-[12px] font-medium hidden xl:inline tnum">
             {trust ? (
               <>
                 {top8Pct.toFixed(0)}% Top-8 Valid · {fullPct.toFixed(1)}% Full SERP ·{" "}
@@ -131,7 +131,7 @@ export function TopBar({
               "Checking coverage..."
             )}
           </span>
-          <span className="text-[12px] font-medium lg:hidden tnum">
+          <span className="text-[12px] font-medium xl:hidden tnum">
             {trust ? `Trust ${fullPct.toFixed(1)}%` : "Checking..."}
           </span>
           <ChevronRight className="w-3.5 h-3.5 text-text-secondary" />
