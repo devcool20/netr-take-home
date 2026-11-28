@@ -1,0 +1,24 @@
+part2/backend/app/askbox.py
+  h_19ce13e54ae879 5,45,74-95,100-101,105-127,533,566,574-575,579,640,648-650,659-662,681,693-699
+part2/backend/app/main.py
+  h_19ce13e54ae879 13,29-33,36,189
+part2/backend/tests/test_askbox_eval.py
+  h_19ce13e54ae879 454-560,601-621
+part2/frontend/src/app/page.tsx
+  h_19ce13e54ae879 21,127-134,139
+part2/frontend/src/lib/api.ts
+  h_19ce13e54ae879 2,120-123,127
+part2/frontend/src/lib/types.ts
+  h_19ce13e54ae879 292-296
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c7b4e5b9e8ad62df8073e9472b7c1126ca5f913e",
+  "prompts": {},
+  "humans": {
+    "h_19ce13e54ae879": {
+      "author": "devcool20 <sharmadivyanshu265@gmail.com>"
+    }
+  }
+}
