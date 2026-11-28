@@ -45,8 +45,8 @@ export function TopBar({
     <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-surface-frosted backdrop-blur-xl border-b border-black/[0.05] shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
       <div className="h-full w-full max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
         {/* Redesigned Brand Lockup */}
-        <div className="flex items-center gap-3 min-w-0">
-          <PeakfuelMonogram className="w-10 h-10 shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.12)] rounded-[12px]" />
+        <div className="group flex items-center gap-3 min-w-0 cursor-default">
+          <PeakfuelMonogram className="w-10 h-10 shrink-0 shadow-[0_3px_12px_rgba(0,122,255,0.22)] group-hover:scale-[1.04] transition-transform duration-200 rounded-[12px]" />
           <div className="flex flex-col min-w-0">
             <div className="flex items-center gap-2">
               <span className="text-[16px] font-bold tracking-[-0.02em] text-text-primary leading-none">
