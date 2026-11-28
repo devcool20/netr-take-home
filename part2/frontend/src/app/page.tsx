@@ -18,6 +18,7 @@ import {
   postAskQuestion,
 } from "@/lib/api";
 import type {
+  AskHistoryMessage,
   CityFilter,
   DashboardResponse,
   KeywordsResponse,
@@ -123,11 +124,19 @@ export default function MorningCommandCenterPage() {
   }, [city, loadCityData]);
 
   const handleAsk = async (question: string) => {
+    const history: AskHistoryMessage[] = askThread.flatMap((item) =>
+      item.response
+        ? [
+            { role: "user" as const, content: item.question },
+            { role: "assistant" as const, content: item.response.answer },
+          ]
+        : []
+    );
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     setAskOpen(true);
     setAskThread((prev) => [...prev, { id, question, loading: true }]);
     try {
-      const res = await postAskQuestion(question);
+      const res = await postAskQuestion(question, history);
       setAskThread((prev) =>
         prev.map((item) => (item.id === id ? { ...item, loading: false, response: res } : item))
       );

@@ -289,6 +289,11 @@ export interface AskResponse {
   model: string;
 }
 
+export interface AskHistoryMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
 export interface DashboardResponse {
   trust: TrustReport;
   summary: MorningSummary;

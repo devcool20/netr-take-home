@@ -1,4 +1,5 @@
 import type {
+  AskHistoryMessage,
   AskResponse,
   CityFilter,
   DashboardResponse,
@@ -116,10 +117,13 @@ export function fetchDrilldown(params: {
   return fetchJson<DrilldownResponse>(`/api/drilldown${str ? `?${str}` : ""}`);
 }
 
-export function postAskQuestion(question: string): Promise<AskResponse> {
+export function postAskQuestion(
+  question: string,
+  history: AskHistoryMessage[] = []
+): Promise<AskResponse> {
   return fetchJson<AskResponse>("/api/ask", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, history }),
   });
 }

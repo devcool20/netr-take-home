@@ -10,7 +10,7 @@ from typing import Iterator
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from .analytics import (
     get_drilldown,
@@ -26,8 +26,14 @@ from .config import get_settings
 from .db import connect_db, get_crawl_progress
 
 
+class AskHistoryTurn(BaseModel):
+    role: str
+    content: str
+
+
 class AskRequest(BaseModel):
     question: str
+    history: list[AskHistoryTurn] = Field(default_factory=list)
 
 
 @asynccontextmanager
@@ -180,6 +186,7 @@ def api_ask(payload: AskRequest) -> dict:
             db_path=settings.db_path,
             api_key=settings.gemini_api_key,
             model_name=settings.gemini_model,
+            history=[turn.model_dump() for turn in payload.history],
         )
     except MissingApiKeyError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

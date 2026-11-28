@@ -451,6 +451,113 @@ def test_casual_conversational_routing_and_prompt_behavior(monkeypatch: pytest.M
     assert "Trust warning X" in captured_calls[1]["content"]
 
 
+@pytest.mark.skipif(not REAL_DB.exists(), reason="Real crawled quickshelf.db not present")
+def test_multiturn_history_forwarding_and_confirmation_keeps_tools(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Standalone 'ok' is casual without history, but confirmations with history keep tools enabled
+    assert is_casual_conversational("ok", has_history=False) is True
+    for reply in ["yes", "ok", "sure", "go ahead"]:
+        assert is_casual_conversational(reply, has_history=True) is False, (
+            f"Expected tools enabled for follow-up confirmation '{reply}'"
+        )
+
+    import google.generativeai as genai
+
+    captured_chats: list[dict[str, Any]] = []
+
+    class _FakePart:
+        def __init__(self, text: str) -> None:
+            self.text = text
+            self.function_call = None
+
+    class _FakeCandidate:
+        def __init__(self, text: str) -> None:
+            self.content = type("_Content", (), {"parts": [_FakePart(text)]})()
+
+    class _FakeResp:
+        def __init__(self, text: str) -> None:
+            self.candidates = [_FakeCandidate(text)]
+
+    class _FakeChat:
+        def send_message(self, content: Any, **kwargs: Any) -> _FakeResp:
+            captured_chats[-1]["send"] = {"content": content, "kwargs": kwargs}
+            return _FakeResp("Whitefield (S04) lost slots to Brawn after P001 OOS.")
+
+    class _FakeModel:
+        def __init__(self, **kwargs: Any) -> None:
+            self.kwargs = kwargs
+
+        def start_chat(self, **kwargs: Any) -> _FakeChat:
+            captured_chats.append({"start_history": kwargs.get("history"), "send": None})
+            return _FakeChat()
+
+    monkeypatch.setattr(genai, "configure", lambda **_kwargs: None)
+    monkeypatch.setattr(genai, "GenerativeModel", _FakeModel)
+
+    sample_history = [
+        {"role": "user", "content": "How did we do on protein bar this week?"},
+        {
+            "role": "assistant",
+            "content": "Organic SOV fell to 26.79%. Would you like me to check which stores lost ground to Brawn?",
+        },
+    ]
+
+    conn = connect_db(REAL_DB, read_only=True)
+    try:
+        reg = ToolRegistry(conn, REAL_DB)
+        runner = GeminiAskBoxRunner(api_key="dummy-key", model_name="gemini-3-flash-preview")
+        runner.run("yes", reg, ["Trust warning Y"], history=sample_history)
+    finally:
+        conn.close()
+
+    assert len(captured_chats) == 1
+    seeded = captured_chats[0]["start_history"]
+    assert seeded == [
+        {"role": "user", "parts": ["How did we do on protein bar this week?"]},
+        {
+            "role": "model",
+            "parts": [
+                "Organic SOV fell to 26.79%. Would you like me to check which stores lost ground to Brawn?"
+            ],
+        },
+    ]
+    send_meta = captured_chats[0]["send"]
+    assert "tool_config" not in send_meta["kwargs"]
+    assert "Trust warning Y" in send_meta["content"]
+
+    # Verify POST /api/ask forwards history into ask_question and stays backwards-compatible when omitted
+    forwarded: list[dict[str, Any]] = []
+
+    def _spy_ask(q: str, **kwargs: Any) -> dict[str, Any]:
+        forwarded.append({"question": q, "history": kwargs.get("history")})
+        return ask_question(
+            q,
+            db_path=REAL_DB,
+            history=kwargs.get("history"),
+            runner=_DeterministicEvalRunner(
+                lambda _q, outputs=None: (
+                    [("get_oos_stock_alerts", {"keyword": "protein bar"})]
+                    if outputs is None
+                    else f"Alert store: {outputs['get_oos_stock_alerts']['alerts'][0]['store_id']}."
+                )
+            ),
+        )
+
+    monkeypatch.setenv("PART2_DB_PATH", str(REAL_DB))
+    monkeypatch.setattr("app.main.ask_question", _spy_ask)
+    client = TestClient(app)
+
+    r_with_history = client.post("/api/ask", json={"question": "yes", "history": sample_history})
+    assert r_with_history.status_code == 200
+    assert forwarded[0]["question"] == "yes"
+    assert forwarded[0]["history"] == sample_history
+
+    r_no_history = client.post("/api/ask", json={"question": "Any OOS?"})
+    assert r_no_history.status_code == 200
+    assert forwarded[1]["history"] == []
+
+
 @pytest.mark.skipif(
     not (REAL_DB.exists() and _has_live_gemini_key()),
     reason="Requires live GEMINI_API_KEY/GOOGLE_API_KEY/LLM_API_KEY and quickshelf.db",
@@ -491,3 +598,24 @@ def test_live_gemini_askbox_eval() -> None:
         lowered = res["answer"].lower()
         for term in expected_terms:
             assert term in lowered, f"Live Gemini missed '{term}' for '{question}': {res['answer']}"
+
+    # Multi-turn follow-up confirmation ("yes") must use seeded history + tools
+    followup_res = ask_question(
+        "yes",
+        db_path=REAL_DB,
+        api_key=settings.gemini_api_key,
+        model_name=settings.gemini_model,
+        history=[
+            {"role": "user", "content": "How did we do on protein bar this week?"},
+            {
+                "role": "assistant",
+                "content": (
+                    "Organic Top-8 SOV on protein bar fell to 26.79%. "
+                    "Would you like me to look into which specific stores lost the most ground to Brawn?"
+                ),
+            },
+        ],
+    )
+    assert followup_res["grounding_check"]["tools_executed"] >= 1
+    assert followup_res["trust_warnings"]
+    assert any(tok in followup_res["answer"].lower() for tok in ("whitefield", "jayanagar", "s04", "s05", "brawn"))

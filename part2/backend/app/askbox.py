@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import os
 import re
@@ -41,6 +42,7 @@ SYSTEM_PROMPT = """You are PeakFuel's QuickShelf Analytics Assistant.
 
 Intent handling:
 - If the user sends a casual greeting, small talk, thanks, or non-data/off-topic message (e.g., "Hi", "Hello", "Good morning", "Thanks", "What can you do?", "Tell me a joke", "What's the weather?"): Do NOT call analytics tools and do NOT summarize or dump the daily report. Respond naturally in 1-2 sentences as PeakFuel's QuickShelf assistant and suggest 2-3 example questions they can ask (for example: "How did we do on protein bar this week?", "Why did we lose ground in Bengaluru?", or "Can we trust November 9 data?").
+- For follow-up confirmations or short replies referencing the prior turn (e.g., "yes", "ok", "sure", "go ahead", "please do", "what about Pune?"): Resolve what you offered or discussed in the conversation history, immediately call the relevant analytics tools, and deliver the full grounded analysis without asking for confirmation again.
 - If the user asks any actual data or analytics question (metrics, Share of Voice, DCG, stockouts/OOS, stores, cities, keywords, competitors, SERP positions, trends, SQL queries, or data coverage/trust): Always call one or more tools before answering using ONLY verified data returned by your tools.
 
 Strict rules for data questions:
@@ -69,14 +71,58 @@ _CASUAL_PHRASE_PATTERN = re.compile(
     r")(?:\s+(?:peakfuel|quickshelf|assistant|bot|there))?$"
 )
 
+_FOLLOWUP_ACK_PHRASES = {
+    "ok",
+    "okay",
+    "k",
+    "cool",
+    "nice",
+    "great",
+    "awesome",
+    "got it",
+    "sounds good",
+    "yes",
+    "yeah",
+    "yep",
+    "sure",
+    "go ahead",
+    "please",
+    "do it",
+}
 
-def is_casual_conversational(question: str) -> bool:
-    """Return True strictly for standalone greetings, thanks, or basic assistant small talk."""
+
+def is_casual_conversational(question: str, *, has_history: bool = False) -> bool:
+    """Return True for standalone greetings/small talk; never treat follow-up confirmations as casual."""
     normalized = re.sub(r"[^\w\s]", " ", question.lower())
     normalized = re.sub(r"\s+", " ", normalized).strip()
     if not normalized:
         return False
+    if has_history and normalized in _FOLLOWUP_ACK_PHRASES:
+        return False
     return bool(_CASUAL_PHRASE_PATTERN.fullmatch(normalized))
+
+
+MAX_HISTORY_TURNS = 10
+
+
+def _normalize_history(history: list[dict[str, str]] | None) -> list[dict[str, Any]]:
+    """Convert [{role, content}] history into Gemini start_chat entries (last ~10 turns)."""
+    if not history:
+        return []
+    cleaned: list[dict[str, Any]] = []
+    for item in history:
+        if not isinstance(item, dict):
+            continue
+        role_raw = str(item.get("role", "")).strip().lower()
+        content = str(item.get("content", "")).strip()
+        if not content or role_raw not in ("user", "assistant", "model"):
+            continue
+        sdk_role = "model" if role_raw in ("assistant", "model") else "user"
+        cleaned.append({"role": sdk_role, "parts": [content]})
+    cleaned = cleaned[-(MAX_HISTORY_TURNS * 2) :]
+    while cleaned and cleaned[0]["role"] != "user":
+        cleaned.pop(0)
+    return cleaned
 
 
 class MissingApiKeyError(RuntimeError):
@@ -484,6 +530,7 @@ class AskBoxRunner(Protocol):
         question: str,
         registry: ToolRegistry,
         trust_warnings: list[str],
+        history: list[dict[str, str]] | None = None,
     ) -> tuple[str, list[dict[str, Any]], str]:
         ...
 
@@ -516,6 +563,7 @@ class GeminiAskBoxRunner:
         question: str,
         registry: ToolRegistry,
         trust_warnings: list[str],
+        history: list[dict[str, str]] | None = None,
     ) -> tuple[str, list[dict[str, Any]], str]:
         genai.configure(api_key=self.api_key)
         model = genai.GenerativeModel(
@@ -523,11 +571,12 @@ class GeminiAskBoxRunner:
             system_instruction=SYSTEM_PROMPT,
             tools=[_gemini_tools_spec()],
         )
-        chat = model.start_chat(enable_automatic_function_calling=False)
+        sdk_history = _normalize_history(history)
+        chat = model.start_chat(history=sdk_history, enable_automatic_function_calling=False)
 
         req_opts: dict[str, Any] = {"timeout": 30, "retry": None}
         send_kwargs: dict[str, Any] = {"request_options": req_opts}
-        if is_casual_conversational(question):
+        if is_casual_conversational(question, has_history=bool(sdk_history)):
             prompt = f"User message: {question}"
             send_kwargs["tool_config"] = genai.protos.ToolConfig(
                 function_calling_config=genai.protos.FunctionCallingConfig(
@@ -588,6 +637,7 @@ class GeminiAskBoxRunner:
         question: str,
         registry: ToolRegistry,
         trust_warnings: list[str],
+        history: list[dict[str, str]] | None = None,
     ) -> tuple[str, list[dict[str, Any]], str]:
         candidates = list(dict.fromkeys([self.model_name, *FALLBACK_GEMINI_MODELS]))
         last_err: Exception | None = None
@@ -595,7 +645,9 @@ class GeminiAskBoxRunner:
 
         for candidate in candidates:
             try:
-                return self._run_with_model(candidate, question, registry, trust_warnings)
+                return self._run_with_model(
+                    candidate, question, registry, trust_warnings, history=history
+                )
             except google_exceptions.ResourceExhausted as exc:
                 last_err = exc
                 last_status = 429
@@ -603,6 +655,10 @@ class GeminiAskBoxRunner:
             except google_exceptions.NotFound as exc:
                 last_err = exc
                 last_status = 502
+                continue
+            except (google_exceptions.DeadlineExceeded, google_exceptions.ServiceUnavailable) as exc:
+                last_err = exc
+                last_status = 504
                 continue
             except google_exceptions.GoogleAPIError as exc:
                 last_err = exc
@@ -622,6 +678,7 @@ def ask_question(
     api_key: str = "",
     model_name: str = "gemini-3-flash-preview",
     runner: AskBoxRunner | None = None,
+    history: list[dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Answer a brand manager question with tool-grounded evidence and trust warnings."""
     q = question.strip()
@@ -633,7 +690,13 @@ def ask_question(
         registry = ToolRegistry(conn, db_path)
         trust_warnings = build_trust_warnings(registry.trust)
         active_runner = runner or GeminiAskBoxRunner(api_key=api_key, model_name=model_name)
-        answer, raw_evidence, used_model = active_runner.run(q, registry, trust_warnings)
+        run_params = inspect.signature(active_runner.run).parameters
+        if "history" in run_params:
+            answer, raw_evidence, used_model = active_runner.run(
+                q, registry, trust_warnings, history=history
+            )
+        else:
+            answer, raw_evidence, used_model = active_runner.run(q, registry, trust_warnings)
     finally:
         conn.close()
 
