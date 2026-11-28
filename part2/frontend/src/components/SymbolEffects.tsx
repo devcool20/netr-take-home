@@ -132,8 +132,140 @@ export function PeakfuelMonogram({ className = "w-10 h-10" }: { className?: stri
 }
 
 /**
+ * Lordicon-inspired animated Trust Shield emblem (replaces Wi-Fi icon on Trust pill).
+ * Perimeter shield with an animated verification checkmark pulse (or alert pulse when degraded).
+ */
+export function TrustShieldSymbol({
+  degraded = false,
+  isLoading = false,
+  className = "w-4 h-4",
+}: {
+  degraded?: boolean;
+  isLoading?: boolean;
+  className?: string;
+}) {
+  const colorClass = degraded ? "text-system-red" : "text-system-green";
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`pf-shield-root ${colorClass} ${className}`}
+      data-loading={isLoading ? "true" : "false"}
+      aria-hidden="true"
+    >
+      <path
+        d="M12 2.8L5.2 5.4V11.2C5.2 15.65 8.15 19.65 12 21.1C15.85 19.65 18.8 15.65 18.8 11.2V5.4L12 2.8Z"
+        fill="currentColor"
+        fillOpacity="0.14"
+        stroke="currentColor"
+        strokeWidth={1.75}
+        strokeLinejoin="round"
+        className="pf-shield-frame"
+      />
+      {degraded ? (
+        <path
+          d="M12 8.2V12.6M12 15.6H12.01"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          className="pf-shield-mark"
+        />
+      ) : (
+        <path
+          d="M8.8 12.1L11.05 14.35L15.45 9.75"
+          stroke="currentColor"
+          strokeWidth={1.95}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="pf-shield-mark"
+        />
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Lordicon-inspired animated AI Chat Bubble emblem (replaces Sparkles star in Ask-Box).
+ * Clean rounded chat bubble with staggered animated pulse dots inside.
+ */
+export function AskChatSymbol({
+  active = false,
+  className = "w-4 h-4",
+}: {
+  active?: boolean;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`pf-chat-root ${className}`}
+      data-active={active ? "true" : "false"}
+      aria-hidden="true"
+    >
+      <path
+        d="M4.5 6.8C4.5 5.25 5.75 4 7.3 4H16.7C18.25 4 19.5 5.25 19.5 6.8V13.7C19.5 15.25 18.25 16.5 16.7 16.5H10.6L6.7 19.7C6.15 20.15 5.3 19.75 5.3 19.04V16.4C4.8 16.02 4.5 15.42 4.5 14.75V6.8Z"
+        fill="currentColor"
+        fillOpacity="0.16"
+        stroke="currentColor"
+        strokeWidth={1.85}
+        strokeLinejoin="round"
+        className="pf-chat-bubble"
+      />
+      <circle cx="8.8" cy="10.25" r="1.15" fill="currentColor" className="pf-chat-dot-1" />
+      <circle cx="12" cy="10.25" r="1.15" fill="currentColor" className="pf-chat-dot-2" />
+      <circle cx="15.2" cy="10.25" r="1.15" fill="currentColor" className="pf-chat-dot-3" />
+    </svg>
+  );
+}
+
+/**
+ * Lordicon-inspired Grounded Compute/Database Chip emblem (replaces Wi-Fi icon next to model badge).
+ */
+export function GroundedChipSymbol({
+  isActive = false,
+  className = "w-3.5 h-3.5",
+}: {
+  isActive?: boolean;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`pf-chip-root ${className}`}
+      data-active={isActive ? "true" : "false"}
+      aria-hidden="true"
+    >
+      <path
+        d="M9.5 3.5V6M14.5 3.5V6M9.5 18V20.5M14.5 18V20.5M3.5 9.5H6M3.5 14.5H6M18 9.5H20.5M18 14.5H20.5"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        className="pf-chip-pins"
+      />
+      <rect
+        x="6"
+        y="6"
+        width="12"
+        height="12"
+        rx="3"
+        fill="currentColor"
+        fillOpacity="0.14"
+        stroke="currentColor"
+        strokeWidth={1.8}
+      />
+      <circle cx="12" cy="12" r="2.2" fill="currentColor" className="pf-chip-core" />
+    </svg>
+  );
+}
+
+/**
  * WWDC23 `.symbolEffect(.variableColor.iterative.reversing, isActive: ...)`
- * Three radiating signal arcs whose opacity cycles iteratively when live/active.
+ * Retained for compatibility where needed.
  */
 export function VariableSignalSymbol({
   isActive = true,

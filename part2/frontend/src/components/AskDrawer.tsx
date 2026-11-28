@@ -8,11 +8,10 @@ import {
   ChevronDown,
   ChevronUp,
   Database,
-  Sparkles,
   X,
 } from "lucide-react";
 import type { AskResponse } from "@/lib/types";
-import { BounceSymbol, ReplaceSymbol, VariableSignalSymbol } from "./SymbolEffects";
+import { AskChatSymbol, BounceSymbol, GroundedChipSymbol, ReplaceSymbol } from "./SymbolEffects";
 
 export interface AskThreadItem {
   id: string;
@@ -126,28 +125,28 @@ export function AskDrawer({ open, onClose, thread, onSubmitQuestion }: AskDrawer
   };
 
   return (
-    <div className="fixed inset-0 top-16 z-50 flex justify-end p-2.5 sm:p-3">
+    <div className="fixed inset-0 top-[74px] z-50 flex justify-end p-2.5 sm:p-3">
       <button
         type="button"
         aria-label="Close Ask Peakfuel drawer"
         onClick={onClose}
-        className="fixed inset-0 top-16 bg-black/20 backdrop-blur-[2px]"
+        className="fixed inset-0 top-[74px] bg-black/20 backdrop-blur-[2px]"
       />
       <aside className="relative z-10 w-full sm:w-[540px] max-w-full h-full bg-surface-card/95 backdrop-blur-2xl rounded-sheet overflow-hidden shadow-sheet border border-black/[0.08] flex flex-col sf-drawer-appear">
         {/* Header */}
         <div className="px-6 py-4 flex items-center justify-between border-b border-black/[0.06] bg-surface-frosted">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-full bg-system-blue/10 text-system-blue flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4" />
+              <AskChatSymbol active={thread.some((t) => t.loading)} className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h2 className="text-[16px] font-semibold text-text-primary leading-tight">
                 Ask Peakfuel Data
               </h2>
               <div className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-system-blue/10 text-system-blue text-[11px] font-semibold">
-                <VariableSignalSymbol
+                <GroundedChipSymbol
                   isActive={thread.some((t) => t.loading)}
-                  className="w-3 h-3 text-system-blue"
+                  className="w-3.5 h-3.5 text-system-blue"
                 />
                 <span className="truncate">{latestModel} · Read-Only Grounded</span>
               </div>
@@ -186,7 +185,7 @@ export function AskDrawer({ open, onClose, thread, onSubmitQuestion }: AskDrawer
                 {/* Loading */}
                 {item.loading && (
                   <div className="rounded-2xl bg-surface-container-low p-4 flex items-center gap-3 text-[13px] text-text-secondary">
-                    <VariableSignalSymbol isActive={true} className="w-4 h-4 text-system-blue" />
+                    <GroundedChipSymbol isActive={true} className="w-4 h-4 text-system-blue" />
                     <span>Running deterministic analytics &amp; trust tools...</span>
                   </div>
                 )}

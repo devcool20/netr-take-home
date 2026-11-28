@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, HelpCircle, Search, ShieldCheck, Sparkles } from "lucide-react";
-import { BounceSymbol } from "./SymbolEffects";
+import { ArrowUp, HelpCircle, Search, ShieldCheck } from "lucide-react";
+import { AskChatSymbol, BounceSymbol } from "./SymbolEffects";
 
 const QUICK_PROMPTS = [
   {
@@ -80,7 +80,7 @@ export function FloatingAskBar({ onAsk, disabled = false }: FloatingAskBarProps)
           className="w-full bg-surface-frosted backdrop-blur-2xl border border-black/[0.08] shadow-spotlight rounded-full px-3.5 py-2 flex items-center gap-3"
         >
           <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-system-blue to-primary flex items-center justify-center shrink-0 shadow-sm text-white">
-            <Sparkles className="w-4 h-4" />
+            <AskChatSymbol className="w-4 h-4" />
           </div>
           <input
             ref={inputRef}

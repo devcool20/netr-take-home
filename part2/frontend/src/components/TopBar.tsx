@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import type { CityFilter, TrustReport } from "@/lib/types";
-import { PeakfuelMonogram, VariableSignalSymbol } from "./SymbolEffects";
+import { PeakfuelMonogram, TrustShieldSymbol } from "./SymbolEffects";
 
 const CITIES: CityFilter[] = ["All Cities", "Bengaluru", "Pune"];
 
@@ -20,8 +20,6 @@ export function formatHumanDate(isoDay?: string, withYear = true): string {
 interface TopBarProps {
   city: CityFilter;
   onCityChange: (c: CityFilter) => void;
-  latestDay?: string;
-  baselineWindow?: [string, string];
   trust: TrustReport | null;
   isLoading: boolean;
   onOpenTrust: () => void;
@@ -30,8 +28,6 @@ interface TopBarProps {
 export function TopBar({
   city,
   onCityChange,
-  latestDay,
-  baselineWindow,
   trust,
   isLoading,
   onOpenTrust,
@@ -41,50 +37,70 @@ export function TopBar({
   const excludedIds = trust?.excluded_store_ids ?? [];
   const excludedCount = excludedIds.length;
 
+  const btnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const btn = btnRefs.current[city];
+      if (!btn) return;
+      setPillStyle({ left: btn.offsetLeft, width: btn.offsetWidth, ready: true });
+    };
+    updatePill();
+    window.addEventListener("resize", updatePill);
+    return () => window.removeEventListener("resize", updatePill);
+  }, [city]);
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-surface-frosted backdrop-blur-xl border-b border-black/[0.05] shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-      <div className="h-full w-full max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
-        {/* Redesigned Brand Lockup */}
-        <div className="group flex items-center gap-3 min-w-0 cursor-default">
-          <PeakfuelMonogram className="w-10 h-10 shrink-0 shadow-[0_3px_12px_rgba(0,122,255,0.22)] group-hover:scale-[1.04] transition-transform duration-200 rounded-[12px]" />
+    <div className="fixed top-3 left-3 right-3 sm:left-6 sm:right-6 z-40 pointer-events-none">
+      <header className="pointer-events-auto w-full max-w-[1360px] mx-auto h-14 px-3 sm:px-4 rounded-[18px] bg-white/85 backdrop-blur-2xl border border-black/[0.08] shadow-[0_8px_28px_rgba(17,24,39,0.07),0_1px_2px_rgba(17,24,39,0.04)] flex items-center justify-between gap-3">
+        {/* Clean Minimal Brand Lockup */}
+        <div className="group flex items-center gap-2.5 min-w-0 cursor-default">
+          <PeakfuelMonogram className="w-9 h-9 shrink-0 shadow-[0_3px_12px_rgba(0,122,255,0.22)] group-hover:scale-[1.04] transition-transform duration-200 rounded-[10px]" />
           <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-[16px] font-bold tracking-[-0.02em] text-text-primary leading-none">
-                Peakfuel
-              </span>
-              <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full bg-black/[0.05] text-[10px] font-semibold uppercase tracking-wider text-text-secondary">
-                Morning Brief
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 mt-1 text-[11px] font-medium text-text-secondary leading-none tnum truncate">
-              <span className="text-text-primary/80 font-semibold">QuickShelf</span>
-              <span className="text-text-tertiary">·</span>
-              <span>{latestDay ? formatHumanDate(latestDay) : "Syncing..."}</span>
-              {baselineWindow && (
-                <span className="hidden sm:inline text-text-tertiary">
-                  · vs {formatHumanDate(baselineWindow[0], false)}–
-                  {formatHumanDate(baselineWindow[1], false)}
-                </span>
-              )}
-            </div>
+            <span className="text-[15px] font-bold tracking-[-0.02em] text-text-primary leading-none">
+              Peakfuel
+            </span>
+            <span className="mt-1 text-[11px] font-medium text-text-tertiary leading-none">
+              QuickShelf
+            </span>
           </div>
         </div>
 
-        {/* Segmented City Control */}
+        {/* Animated Sliding City Control */}
         <nav
           aria-label="City filter"
-          className="flex items-center bg-black/[0.05] p-1 rounded-full shrink-0"
+          className="relative flex items-center bg-black/[0.055] border border-black/[0.04] p-1 rounded-full shrink-0"
         >
+          {pillStyle.ready && (
+            <span
+              aria-hidden="true"
+              style={{
+                width: `${pillStyle.width}px`,
+                transform: `translateX(${pillStyle.left - 4}px)`,
+              }}
+              className="absolute top-1 bottom-1 left-1 rounded-full bg-white shadow-[0_2px_8px_rgba(17,24,39,0.09)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+            />
+          )}
           {CITIES.map((option) => {
             const active = city === option;
             return (
               <button
                 key={option}
+                ref={(el) => {
+                  btnRefs.current[option] = el;
+                }}
                 type="button"
                 onClick={() => onCityChange(option)}
-                className={`px-3.5 py-1 rounded-full text-[12px] font-semibold transition-all duration-150 ${
+                className={`relative z-10 px-3.5 py-1 rounded-full text-[12px] font-semibold transition-colors duration-200 ${
                   active
-                    ? "bg-surface-card text-text-primary shadow-pill"
+                    ? pillStyle.ready
+                      ? "text-text-primary"
+                      : "bg-white text-text-primary shadow-pill"
                     : "text-text-secondary hover:text-text-primary"
                 }`}
               >
@@ -94,17 +110,16 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Data Trust Pill */}
+        {/* Data Trust Pill (with Animated Trust Shield) */}
         <button
           type="button"
           onClick={onOpenTrust}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-card/90 border border-black/[0.06] shadow-[0_2px_8px_rgba(0,0,0,0.04)] hover:bg-surface-card hover:shadow-pill transition-all text-text-primary shrink-0"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/[0.03] border border-black/[0.06] hover:bg-black/[0.055] transition-all text-text-primary shrink-0"
         >
-          <VariableSignalSymbol
-            isActive={isLoading}
-            className={`w-3.5 h-3.5 ${
-              trust?.trust_status === "degraded" ? "text-system-red" : "text-system-green"
-            }`}
+          <TrustShieldSymbol
+            degraded={trust?.trust_status === "degraded"}
+            isLoading={isLoading}
+            className="w-4 h-4 shrink-0"
           />
           <span className="text-[12px] font-medium hidden lg:inline tnum">
             {trust ? (
@@ -121,7 +136,7 @@ export function TopBar({
           </span>
           <ChevronRight className="w-3.5 h-3.5 text-text-secondary" />
         </button>
-      </div>
-    </header>
+      </header>
+    </div>
   );
 }

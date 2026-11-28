@@ -18,6 +18,32 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Netr-inspired light architectural grid background across entire viewport */
+.bg-netr-grid {
+  background-color: #f3f4f6;
+  background-image:
+    linear-gradient(to right, rgba(17, 24, 39, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 24, 39, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+@keyframes pf-brief-swap-anim {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.988);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.pf-brief-swap {
+  animation: pf-brief-swap-anim 420ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
 /* Apple WWDC23 SF Symbol Effects translated to web SVG micro-animations */
 
 @keyframes sf-variable-bar {
@@ -334,6 +360,116 @@
   animation-duration: 1.8s;
 }
 
+/* Lordicon-inspired animated UI icons (Trust Shield, Ask Chat Bubble, Grounded Chip) */
+
+@keyframes pf-shield-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.08);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pf-shield-check {
+  0%,
+  12%,
+  55%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  24% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  38% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes pf-chat-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-1px) rotate(-3deg);
+  }
+  60% {
+    transform: translateY(0.5px) rotate(2deg);
+  }
+}
+
+@keyframes pf-chat-dot-wave {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  35% {
+    transform: translateY(-1.8px);
+    opacity: 1;
+  }
+  65% {
+    transform: translateY(0.4px);
+    opacity: 0.85;
+  }
+}
+
+@keyframes pf-chip-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.28);
+    opacity: 1;
+  }
+}
+
+.pf-shield-root[data-loading="true"] .pf-shield-frame {
+  animation: pf-shield-pulse 1.2s ease-in-out infinite;
+  transform-origin: 12px 12px;
+}
+
+.pf-shield-mark {
+  transform-origin: 12px 12px;
+  animation: pf-shield-check 3.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.pf-chat-bubble {
+  transform-origin: 12px 12px;
+  animation: pf-chat-bob 3.2s ease-in-out infinite;
+}
+
+.pf-chat-dot-1 {
+  animation: pf-chat-dot-wave 1.8s ease-in-out infinite;
+}
+
+.pf-chat-dot-2 {
+  animation: pf-chat-dot-wave 1.8s ease-in-out infinite 180ms;
+}
+
+.pf-chat-dot-3 {
+  animation: pf-chat-dot-wave 1.8s ease-in-out infinite 360ms;
+}
+
+.pf-chip-core {
+  transform-origin: 12px 12px;
+  animation: pf-chip-pulse 2.4s ease-in-out infinite;
+}
+
+.pf-chip-root[data-active="true"] .pf-chip-core {
+  animation-duration: 0.85s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sf-variable-color[data-active="true"] .sf-layer-1,
   .sf-variable-color[data-active="true"] .sf-layer-2,
@@ -343,6 +479,7 @@
   .sf-scale-up-active[data-active="true"],
   .sf-appear,
   .sf-drawer-appear,
+  .pf-brief-swap,
   .pf-logo-core,
   .pf-logo-ridge,
   .pf-logo-bolt,
@@ -352,7 +489,14 @@
   .pf-slot-2,
   .pf-slot-dot,
   .pf-logo-rail-pulse,
-  .pf-logo-sheen {
+  .pf-logo-sheen,
+  .pf-shield-frame,
+  .pf-shield-mark,
+  .pf-chat-bubble,
+  .pf-chat-dot-1,
+  .pf-chat-dot-2,
+  .pf-chat-dot-3,
+  .pf-chip-core {
     animation: none !important;
   }
 }

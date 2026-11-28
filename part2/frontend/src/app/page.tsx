@@ -30,7 +30,7 @@ import type {
 import { AskDrawer, type AskThreadItem } from "@/components/AskDrawer";
 import { DrilldownModal } from "@/components/DrilldownModal";
 import { FloatingAskBar } from "@/components/FloatingAskBar";
-import { BounceSymbol, PulseStatusDot, ReplaceSymbol } from "@/components/SymbolEffects";
+import { BounceSymbol, PulseStatusDot } from "@/components/SymbolEffects";
 import { TopBar, formatHumanDate } from "@/components/TopBar";
 import { TrustModal } from "@/components/TrustModal";
 import { VisibilityTrendCard } from "@/components/VisibilityTrendCard";
@@ -225,18 +225,16 @@ export default function MorningCommandCenterPage() {
   );
 
   return (
-    <div className="min-h-screen bg-canvas-background text-text-primary">
+    <div className="min-h-screen bg-netr-grid text-text-primary">
       <TopBar
         city={city}
         onCityChange={setCity}
-        latestDay={summary?.latest_day}
-        baselineWindow={summary?.baseline_window}
         trust={trust}
         isLoading={loading}
         onOpenTrust={() => setTrustOpen(true)}
       />
 
-      <main className="w-full pt-20 pb-40">
+      <main className="w-full pt-24 pb-40">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-6">
           {apiError && (
             <div className="rounded-bento bg-system-red/10 border border-system-red/25 p-5 flex flex-wrap items-center justify-between gap-3">
@@ -279,9 +277,9 @@ export default function MorningCommandCenterPage() {
                   </span>
                 </div>
 
-                <ReplaceSymbol
-                  transitionKey={`${summary?.city ?? "all"}-${summary?.latest_day ?? "load"}`}
-                  className="block space-y-2"
+                <div
+                  key={`${summary?.city ?? "all"}-${summary?.latest_day ?? "load"}`}
+                  className="pf-brief-swap space-y-3"
                 >
                   {summary && latest && deltas ? (
                     <>
@@ -344,36 +342,36 @@ export default function MorningCommandCenterPage() {
                       Loading live Peakfuel shelf visibility &amp; stock-first diagnosis...
                     </h1>
                   )}
-                </ReplaceSymbol>
 
-                {/* Calm Neutral Metadata Pills with Semantic Status Dots */}
-                {summary && (
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5 tnum">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.035] border border-black/[0.05] text-text-primary text-[12px] font-medium">
-                      <PulseStatusDot active={true} colorClass="bg-system-red" />
-                      {summary.stock_first.chronic_oos_alerts_count} Chronic OOS Alerts
-                    </span>
-                    {topComp && (
+                  {/* Calm Neutral Metadata Pills with Semantic Status Dots */}
+                  {summary && (
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5 tnum">
                       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.035] border border-black/[0.05] text-text-primary text-[12px] font-medium">
-                        <span className="w-2 h-2 rounded-full bg-system-orange shrink-0" />
-                        {topComp.competitor} {formatDelta(topComp.competitor_total_sov_delta_pp)} in{" "}
-                        {topComp.city}
+                        <PulseStatusDot active={true} colorClass="bg-system-red" />
+                        {summary.stock_first.chronic_oos_alerts_count} Chronic OOS Alerts
                       </span>
-                    )}
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.035] border border-black/[0.05] text-text-secondary text-[12px] font-medium">
-                      <Store className="w-3.5 h-3.5 text-text-tertiary" />
-                      {summary.active_stores_count} Active Stores
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setTrustOpen(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.035] hover:bg-black/[0.06] border border-black/[0.05] text-text-secondary text-[12px] font-medium transition-colors"
-                    >
-                      <span className="w-2 h-2 rounded-full bg-system-green shrink-0" />
-                      {summary.trust.top8_coverage_pct.toFixed(0)}% Top-8 Validated
-                    </button>
-                  </div>
-                )}
+                      {topComp && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.035] border border-black/[0.05] text-text-primary text-[12px] font-medium">
+                          <span className="w-2 h-2 rounded-full bg-system-orange shrink-0" />
+                          {topComp.competitor} {formatDelta(topComp.competitor_total_sov_delta_pp)} in{" "}
+                          {topComp.city}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.035] border border-black/[0.05] text-text-secondary text-[12px] font-medium">
+                        <Store className="w-3.5 h-3.5 text-text-tertiary" />
+                        {summary.active_stores_count} Active Stores
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setTrustOpen(true)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/[0.035] hover:bg-black/[0.06] border border-black/[0.05] text-text-secondary text-[12px] font-medium transition-colors"
+                      >
+                        <span className="w-2 h-2 rounded-full bg-system-green shrink-0" />
+                        {summary.trust.top8_coverage_pct.toFixed(0)}% Top-8 Validated
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="shrink-0 flex md:flex-col gap-2">
