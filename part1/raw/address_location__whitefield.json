@@ -1,0 +1,26 @@
+{
+  "crawled_at": "2026-11-27T12:07:06.815287+00:00",
+  "meta": {
+    "locality": "Whitefield (ITPL Main Road), 560066",
+    "lat": 12.985,
+    "lng": 77.7366
+  },
+  "request": {
+    "url": "https://bff-gateway.zepto.com/api/v1/user/customer/address/location",
+    "params": {
+      "latitude": 12.985,
+      "longitude": 77.7366
+    },
+    "body": null
+  },
+  "response": {
+    "label": "Garudachar Playa",
+    "formattedAddress": "ITPB, Bangalore, KA, India",
+    "shortAddress": "International Tech Park Bangalore(ITPB), Garudachar Playa, Bangalore, Karnataka",
+    "meta": {
+      "sources": [
+        "zepto-maps"
+      ]
+    }
+  }
+}

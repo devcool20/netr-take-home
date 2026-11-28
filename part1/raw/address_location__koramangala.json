@@ -1,0 +1,26 @@
+{
+  "crawled_at": "2026-11-27T12:06:54.420887+00:00",
+  "meta": {
+    "locality": "Koramangala 5th Block, 560095",
+    "lat": 12.9350872,
+    "lng": 77.6159662
+  },
+  "request": {
+    "url": "https://bff-gateway.zepto.com/api/v1/user/customer/address/location",
+    "params": {
+      "latitude": 12.9350872,
+      "longitude": 77.6159662
+    },
+    "body": null
+  },
+  "response": {
+    "label": "Koramangala",
+    "formattedAddress": "5th Block, Bengaluru Urban, Bangalore, KA, India",
+    "shortAddress": "Koramangala, Bangalore, Karnataka",
+    "meta": {
+      "sources": [
+        "zepto-maps"
+      ]
+    }
+  }
+}

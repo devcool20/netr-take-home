@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #f5f5f7;
+    color: #1d1d1f;
+    overscroll-behavior: none;
+  }
+}
+
+.tnum {
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apple WWDC23 SF Symbol Effects translated to web SVG micro-animations */
+
+@keyframes sf-variable-bar {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.sf-variable-color[data-active="true"] .sf-layer-1 {
+  animation: sf-variable-bar 1.2s ease-in-out infinite;
+  animation-delay: 0ms;
+}
+.sf-variable-color[data-active="true"] .sf-layer-2 {
+  animation: sf-variable-bar 1.2s ease-in-out infinite;
+  animation-delay: 200ms;
+}
+.sf-variable-color[data-active="true"] .sf-layer-3 {
+  animation: sf-variable-bar 1.2s ease-in-out infinite;
+  animation-delay: 400ms;
+}
+
+@keyframes sf-bounce-twice {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  18% {
+    transform: translateY(-4px) scale(1.14);
+  }
+  36% {
+    transform: translateY(0) scale(0.96);
+  }
+  58% {
+    transform: translateY(-2.5px) scale(1.08);
+  }
+  78% {
+    transform: translateY(0) scale(0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sf-bounce {
+  animation: sf-bounce-twice 680ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes sf-replace-off-up {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.sf-replace-off-up {
+  animation: sf-replace-off-up 240ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes sf-scale-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.78;
+  }
+}
+
+.sf-scale-up-active[data-active="true"] {
+  animation: sf-scale-pulse 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes sf-sheet-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.sf-appear {
+  animation: sf-sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@keyframes sf-drawer-in {
+  0% {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.sf-drawer-appear {
+  animation: sf-drawer-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-variable-color[data-active="true"] .sf-layer-1,
+  .sf-variable-color[data-active="true"] .sf-layer-2,
+  .sf-variable-color[data-active="true"] .sf-layer-3,
+  .sf-bounce,
+  .sf-replace-off-up,
+  .sf-scale-up-active[data-active="true"],
+  .sf-appear,
+  .sf-drawer-appear {
+    animation: none !important;
+  }
+}

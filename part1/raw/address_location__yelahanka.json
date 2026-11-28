@@ -1,0 +1,26 @@
+{
+  "crawled_at": "2026-11-27T12:07:19.052913+00:00",
+  "meta": {
+    "locality": "Yelahanka New Town, 560064",
+    "lat": 13.1007,
+    "lng": 77.5835
+  },
+  "request": {
+    "url": "https://bff-gateway.zepto.com/api/v1/user/customer/address/location",
+    "params": {
+      "latitude": 13.1007,
+      "longitude": 77.5835
+    },
+    "body": null
+  },
+  "response": {
+    "label": "Yelahanka Satellite Town",
+    "formattedAddress": "55, Yelahanka Satellite Town, Bengaluru Urban, Bangalore, KA, India",
+    "shortAddress": "Yelahanka Satellite Town, Bangalore, Karnataka",
+    "meta": {
+      "sources": [
+        "zepto-maps"
+      ]
+    }
+  }
+}

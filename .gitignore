@@ -1,0 +1,28 @@
+# Python & local environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+v/
+
+# Frontend build & deps
+part2/frontend/node_modules/
+part2/frontend/.next/
+part2/frontend/out/
+
+# Local secrets, captures, and session files (never push to github)
+.env
+.env.local
+part1/captures/
+part1/session.json
+
+# Generated SQLite database files (rebuilt when running the crawler)
+*.db
+*.db-wal
+*.db-shm
+
+# Local tooling & original downloaded brief archive folder
+.qodo/
+Netr*take-home*/
