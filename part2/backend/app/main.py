@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
+import os
 import sqlite3
 from typing import Iterator
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel
 
 from .analytics import (
@@ -16,6 +18,7 @@ from .analytics import (
     get_morning_summary,
     get_store_and_city_breakdown,
     get_trends,
+    warm_analytics_cache,
 )
 from .askbox import GeminiQuotaOrApiError, MissingApiKeyError, ask_question
 from .checks import run_trust_checks
@@ -26,11 +29,40 @@ from .db import connect_db, get_crawl_progress
 class AskRequest(BaseModel):
     question: str
 
-app = FastAPI(title="Netr QuickShelf Peakfuel API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    settings = get_settings()
+    if settings.db_path.exists():
+        try:
+            with connect_db(settings.db_path, read_only=True) as conn:
+                warm_analytics_cache(conn)
+        except Exception:
+            pass
+    yield
+
+
+app = FastAPI(title="Netr QuickShelf Peakfuel API", version="1.0.0", lifespan=lifespan)
+
+_DEFAULT_ORIGINS = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://frontend-wheat-xi-97.vercel.app",
+]
+_extra_origins = [
+    o.strip().rstrip("/")
+    for o in os.getenv("CORS_ORIGINS", "").split(",")
+    if o.strip()
+]
 
 app.add_middleware(
+    GZipMiddleware,
+    minimum_size=500,
+)
+app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "https://frontend-wheat-xi-97.vercel.app"],
+    allow_origins=list(dict.fromkeys([*_DEFAULT_ORIGINS, *_extra_origins])),
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -91,6 +123,18 @@ def api_keywords(city: str | None = Query(default=None)) -> dict:
 def api_stores() -> dict:
     with _ro_conn() as conn:
         return get_store_and_city_breakdown(conn)
+
+
+@app.get("/api/dashboard")
+def api_dashboard(city: str | None = Query(default=None)) -> dict:
+    with _ro_conn() as conn:
+        return {
+            "trust": run_trust_checks(conn),
+            "summary": get_morning_summary(conn, city=city),
+            "trends": get_trends(conn, city=city),
+            "keywords": get_keyword_breakdown(conn, city=city),
+            "stores": get_store_and_city_breakdown(conn),
+        }
 
 
 @app.get("/api/cities")

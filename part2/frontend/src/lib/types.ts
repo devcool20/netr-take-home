@@ -288,3 +288,11 @@ export interface AskResponse {
   trust_warnings: string[];
   model: string;
 }
+
+export interface DashboardResponse {
+  trust: TrustReport;
+  summary: MorningSummary;
+  trends: TrendsResponse;
+  keywords: KeywordsResponse;
+  stores: StoresResponse;
+}

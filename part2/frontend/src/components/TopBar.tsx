@@ -38,7 +38,8 @@ export function TopBar({
 }: TopBarProps) {
   const top8Pct = trust?.coverage.top8_coverage_pct ?? 100;
   const fullPct = trust?.coverage.full_serp_coverage_pct ?? 97.02;
-  const excludedCount = trust?.excluded_store_ids.length ?? 1;
+  const excludedIds = trust?.excluded_store_ids ?? [];
+  const excludedCount = excludedIds.length;
 
   return (
     <header className="fixed top-0 left-0 right-0 z-40 h-16 bg-surface-frosted backdrop-blur-xl border-b border-black/[0.05] shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
@@ -106,11 +107,17 @@ export function TopBar({
             }`}
           />
           <span className="text-[12px] font-medium hidden lg:inline tnum">
-            {top8Pct.toFixed(0)}% Top-8 Valid · {fullPct.toFixed(1)}% Full SERP ·{" "}
-            {excludedCount > 0 ? `${trust?.excluded_store_ids.join(", ")} Excluded` : "Clean"}
+            {trust ? (
+              <>
+                {top8Pct.toFixed(0)}% Top-8 Valid · {fullPct.toFixed(1)}% Full SERP ·{" "}
+                {excludedCount > 0 ? `${excludedIds.join(", ")} Excluded` : "Clean"}
+              </>
+            ) : (
+              "Checking coverage..."
+            )}
           </span>
           <span className="text-[12px] font-medium lg:hidden tnum">
-            Trust {fullPct.toFixed(1)}%
+            {trust ? `Trust ${fullPct.toFixed(1)}%` : "Checking..."}
           </span>
           <ChevronRight className="w-3.5 h-3.5 text-text-secondary" />
         </button>

@@ -307,3 +307,14 @@ def test_fastapi_endpoints_integration(monkeypatch: pytest.MonkeyPatch) -> None:
     s01_slice = next(s for s in slices if s["store_id"] == "S01")
     assert s01_slice["top8_valid"] is True
     assert s01_slice["full_serp_valid"] is False
+
+    r_dash = client.get(
+        "/api/dashboard",
+        params={"city": "Pune"},
+        headers={"Origin": "https://frontend-wheat-xi-97.vercel.app"},
+    )
+    assert r_dash.status_code == 200
+    assert r_dash.headers.get("access-control-allow-origin") == "https://frontend-wheat-xi-97.vercel.app"
+    dash = r_dash.json()
+    assert set(dash.keys()) == {"trust", "summary", "trends", "keywords", "stores"}
+    assert dash["summary"]["city"] == "Pune"

@@ -49,3 +49,7 @@ running log of choices, trade-offs, and things i changed or overrode while build
    - next.js app router + typescript + tailwind + recharts, built from the 4 screens in `part2/designs/`.
    - removed hardcoded mockup numbers (`Est. Daily Lost GMV`, `Gemini 1.5 Pro`, fake resupply times) and broken placeholder images, replacing them with live fastapi data and a custom svg monogram (`PeakfuelMonogram`).
    - fixed ask-box drawer corner clipping, markdown bold/list rendering, chart toggle line-wrapping, calm neutral brief metadata pills, single-line KPI header badges, and a city-switching race condition (`?city=` api filtering + request sequence guard).
+
+7. **deployment performance & cors hardening (render + vercel):**
+   - live browser profiling against vercel (`https://frontend-wheat-xi-97.vercel.app`) + render (`https://netr-take-home.onrender.com`) revealed that even when warm, 5 parallel uncached dashboard endpoints took `20.4s` on render's 0.1 vcpu free tier due to redundant sqlite scans + sha-256 checks (`5x`), plus `top-bar` flashing `"undefined Excluded"` while loading.
+   - added `get_db_version_key` caching across `checks.py` and `analytics.py`, covering index `idx_serp_pos_mismatch`, `lifespan` startup cache warming (`392.5 ms` cold prewarm -> `4.77 ms` warm 5-endpoint pass locally), `GZipMiddleware`, combined `GET /api/dashboard` (with `404` fallback to legacy endpoints), fixed trailing-slash CORS origin handling, client-side city payload caching + transient retry, and a clean `"Checking coverage..."` loading state.

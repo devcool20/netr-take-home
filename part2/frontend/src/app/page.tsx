@@ -14,15 +14,12 @@ import {
   Zap,
 } from "lucide-react";
 import {
-  fetchKeywords,
-  fetchMorningSummary,
-  fetchStores,
-  fetchTrends,
-  fetchTrustReport,
+  fetchDashboard,
   postAskQuestion,
 } from "@/lib/api";
 import type {
   CityFilter,
+  DashboardResponse,
   KeywordsResponse,
   MorningSummary,
   StoresResponse,
@@ -71,42 +68,55 @@ export default function MorningCommandCenterPage() {
   });
 
   const reqSeqRef = useRef(0);
+  const cityCacheRef = useRef<Partial<Record<CityFilter, DashboardResponse>>>({});
+  const [slowWake, setSlowWake] = useState(false);
 
-  const loadStaticData = useCallback(async () => {
-    try {
-      const [t, st] = await Promise.all([fetchTrustReport(), fetchStores()]);
-      setTrust(t);
-      setStoresResp(st);
-    } catch {
-      // handled by city-scoped fetch error state
-    }
+  const applyDashboard = useCallback((data: DashboardResponse) => {
+    setTrust(data.trust);
+    setSummary(data.summary);
+    setTrends(data.trends);
+    setKeywordsResp(data.keywords);
+    setStoresResp(data.stores);
   }, []);
 
-  const loadCityData = useCallback(async (selectedCity: CityFilter) => {
-    const seq = ++reqSeqRef.current;
-    setLoading(true);
-    setApiError(null);
-    try {
-      const [s, tr, kw] = await Promise.all([
-        fetchMorningSummary(selectedCity),
-        fetchTrends(selectedCity),
-        fetchKeywords(selectedCity),
-      ]);
-      if (seq !== reqSeqRef.current) return;
-      setSummary(s);
-      setTrends(tr);
-      setKeywordsResp(kw);
-    } catch (err) {
-      if (seq !== reqSeqRef.current) return;
-      setApiError(err instanceof Error ? err.message : "Failed to connect to FastAPI backend");
-    } finally {
-      if (seq === reqSeqRef.current) setLoading(false);
-    }
-  }, []);
+  const loadCityData = useCallback(
+    async (selectedCity: CityFilter, forceRefresh = false) => {
+      const cached = !forceRefresh ? cityCacheRef.current[selectedCity] : undefined;
+      if (cached) {
+        reqSeqRef.current++;
+        applyDashboard(cached);
+        setLoading(false);
+        setSlowWake(false);
+        setApiError(null);
+        return;
+      }
 
-  useEffect(() => {
-    loadStaticData();
-  }, [loadStaticData]);
+      const seq = ++reqSeqRef.current;
+      setLoading(true);
+      setSlowWake(false);
+      setApiError(null);
+      const wakeTimer = setTimeout(() => {
+        if (seq === reqSeqRef.current) setSlowWake(true);
+      }, 2500);
+
+      try {
+        const data = await fetchDashboard(selectedCity);
+        if (seq !== reqSeqRef.current) return;
+        cityCacheRef.current[selectedCity] = data;
+        applyDashboard(data);
+      } catch (err) {
+        if (seq !== reqSeqRef.current) return;
+        setApiError(err instanceof Error ? err.message : "Failed to connect to FastAPI backend");
+      } finally {
+        clearTimeout(wakeTimer);
+        if (seq === reqSeqRef.current) {
+          setLoading(false);
+          setSlowWake(false);
+        }
+      }
+    },
+    [applyDashboard]
+  );
 
   useEffect(() => {
     loadCityData(city);
@@ -224,16 +234,12 @@ export default function MorningCommandCenterPage() {
               <div className="flex items-center gap-3 text-[13px] text-system-red font-medium">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
                 <span>
-                  Backend unreachable ({apiError}). Start FastAPI on{" "}
-                  <code>http://127.0.0.1:8000</code> and retry.
+                  Backend unreachable ({apiError}). Please wait a moment and retry.
                 </span>
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  loadStaticData();
-                  loadCityData(city);
-                }}
+                onClick={() => loadCityData(city, true)}
                 className="px-4 py-1.5 rounded-full bg-white text-text-primary text-[12px] font-semibold shadow-sm"
               >
                 Retry
@@ -258,7 +264,9 @@ export default function MorningCommandCenterPage() {
                             ? ` (updating to ${city}...)`
                             : ""
                         }`
-                      : "Loading morning brief..."}
+                      : slowWake
+                        ? "Waking up analytics backend (cold start may take ~30s)..."
+                        : "Loading morning brief..."}
                   </span>
                 </div>
 

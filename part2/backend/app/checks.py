@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import sqlite3
+import threading
 from collections import defaultdict
 from typing import Any
 
@@ -11,19 +13,60 @@ from .db import connect_db
 from .config import get_settings
 
 
-_ALIAS_CACHE: dict[tuple[int, int, str], list[dict[str, Any]]] = {}
+_CHECKS_LOCK = threading.RLock()
+_ALIAS_CACHE: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+_TRUST_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
 
 
-def _detect_duplicate_store_aliases(conn: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Detect stores returning identical SERP rankings across all measured slices."""
+def get_db_version_key(conn: sqlite3.Connection) -> tuple[Any, ...] | None:
+    """Return a fast, collision-free cache key for file-backed DBs, or None for :memory:."""
+    db_file = ""
+    for row in conn.execute("PRAGMA database_list").fetchall():
+        if row[1] == "main":
+            db_file = str(row[2] or "")
+            break
+    if not db_file:
+        return None
+    db_mtime = 0
+    wal_mtime = 0
+    try:
+        db_mtime = os.stat(db_file).st_mtime_ns
+    except OSError:
+        pass
+    try:
+        wal_mtime = os.stat(f"{db_file}-wal").st_mtime_ns
+    except OSError:
+        pass
     stats_row = conn.execute(
-        "SELECT (SELECT COUNT(*) FROM serp_results) AS sr_cnt, "
-        "(SELECT COUNT(*) FROM stores) AS st_cnt, "
-        "(SELECT COALESCE(MAX(updated_at), '') FROM crawl_slices) AS max_upd"
+        "SELECT "
+        "(SELECT COUNT(*) FROM serp_results), "
+        "(SELECT COUNT(*) FROM crawl_slices), "
+        "(SELECT COUNT(*) FROM stores), "
+        "(SELECT COALESCE(MAX(updated_at), '') FROM crawl_slices)"
     ).fetchone()
-    cache_key = (int(stats_row["sr_cnt"]), int(stats_row["st_cnt"]), str(stats_row["max_upd"]))
-    if cache_key in _ALIAS_CACHE:
-        return _ALIAS_CACHE[cache_key]
+    return (
+        os.path.normcase(os.path.abspath(db_file)),
+        db_mtime,
+        wal_mtime,
+        int(stats_row[0]),
+        int(stats_row[1]),
+        int(stats_row[2]),
+        str(stats_row[3]),
+    )
+
+
+def _detect_duplicate_store_aliases(
+    conn: sqlite3.Connection,
+    ver_key: tuple[Any, ...] | None = None,
+) -> list[dict[str, Any]]:
+    """Detect stores returning identical SERP rankings across all measured slices."""
+    if ver_key is None:
+        ver_key = get_db_version_key(conn)
+    if ver_key is not None:
+        with _CHECKS_LOCK:
+            cached = _ALIAS_CACHE.get(ver_key)
+            if cached is not None:
+                return cached
 
     stores = conn.execute(
         "SELECT store_id, name, city, lat, lng FROM stores ORDER BY store_id ASC"
@@ -35,7 +78,7 @@ def _detect_duplicate_store_aliases(conn: sqlite3.Connection) -> list[dict[str, 
 
     for st in stores:
         sid = st["store_id"]
-        rows = conn.execute(
+        cur = conn.execute(
             """
             SELECT keyword, day, position, product_id, in_stock, sponsored
             FROM serp_results
@@ -43,13 +86,18 @@ def _detect_duplicate_store_aliases(conn: sqlite3.Connection) -> list[dict[str, 
             ORDER BY day ASC, keyword ASC, position ASC
             """,
             (sid,),
-        ).fetchall()
+        )
+        cur.row_factory = None
+        rows = cur.fetchall()
         row_counts[sid] = len(rows)
         if not rows:
             continue
         h = hashlib.sha256()
-        for r in rows:
-            h.update(f"{r['keyword']}|{r['day']}|{r['position']}|{r['product_id']}|{r['in_stock']}|{r['sponsored']}\n".encode())
+        h.update(
+            "".join(
+                f"{r[0]}|{r[1]}|{r[2]}|{r[3]}|{r[4]}|{r[5]}\n" for r in rows
+            ).encode()
+        )
         digest = h.hexdigest()
         by_sig[digest].append(st)
         sig_hashes[sid] = digest
@@ -77,13 +125,22 @@ def _detect_duplicate_store_aliases(conn: sqlite3.Connection) -> list[dict[str, 
                     "action": f"Excluded {dup['store_id']} from city and overall aggregations",
                 }
             )
-    _ALIAS_CACHE[cache_key] = aliases
+    if ver_key is not None:
+        with _CHECKS_LOCK:
+            _ALIAS_CACHE[ver_key] = aliases
     return aliases
 
 
 def run_trust_checks(conn: sqlite3.Connection) -> dict[str, Any]:
     """Audit crawled data and separate valid Top-8 coverage from unmeasured Pages 2-3."""
-    aliases = _detect_duplicate_store_aliases(conn)
+    ver_key = get_db_version_key(conn)
+    if ver_key is not None:
+        with _CHECKS_LOCK:
+            cached = _TRUST_CACHE.get(ver_key)
+            if cached is not None:
+                return cached
+
+    aliases = _detect_duplicate_store_aliases(conn, ver_key=ver_key)
     excluded_store_ids = sorted({a["alias_store_id"] for a in aliases})
 
     all_stores = [dict(r) for r in conn.execute("SELECT * FROM stores ORDER BY store_id").fetchall()]
@@ -245,7 +302,7 @@ def run_trust_checks(conn: sqlite3.Connection) -> dict[str, Any]:
     else:
         trust_status = "degraded"
 
-    return {
+    report = {
         "trust_status": trust_status,
         "summary_headline": (
             f"Top-8 (Page 1) is {top8_cov_pct}% measured across {total_dedup} deduplicated store-keyword-days; "
@@ -279,6 +336,12 @@ def run_trust_checks(conn: sqlite3.Connection) -> dict[str, Any]:
         "legitimate_empty_slices": legitimate_empty_details,
         "issues_found": issues_found,
     }
+    if ver_key is not None:
+        with _CHECKS_LOCK:
+            if len(_TRUST_CACHE) >= 8:
+                _TRUST_CACHE.clear()
+            _TRUST_CACHE[ver_key] = report
+    return report
 
 
 def main() -> int:

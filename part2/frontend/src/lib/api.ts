@@ -1,6 +1,7 @@
 import type {
   AskResponse,
   CityFilter,
+  DashboardResponse,
   DrilldownResponse,
   KeywordsResponse,
   MorningSummary,
@@ -17,23 +18,62 @@ function cityParam(city: CityFilter): string {
 }
 
 async function fetchJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`;
+  const isGet = !init?.method || init.method.toUpperCase() === "GET";
+  const maxAttempts = isGet ? 2 : 1;
+  let lastErr: unknown;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const body = (await res.json()) as { detail?: string };
-      if (body.detail) detail = body.detail;
-    } catch {
-      // ignore non-json error bodies
+      const res = await fetch(`${API_BASE}${path}`, {
+        ...init,
+        cache: "no-store",
+      });
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const body = (await res.json()) as { detail?: string };
+          if (body.detail) detail = body.detail;
+        } catch {
+          // ignore non-json error bodies
+        }
+        const err = new Error(detail) as Error & { status?: number };
+        err.status = res.status;
+        if (isGet && attempt < maxAttempts && (res.status === 502 || res.status === 503 || res.status === 504)) {
+          await new Promise((r) => setTimeout(r, 1500));
+          continue;
+        }
+        throw err;
+      }
+      return (await res.json()) as T;
+    } catch (err) {
+      lastErr = err;
+      const status = (err as { status?: number })?.status;
+      if (isGet && attempt < maxAttempts && status === undefined) {
+        await new Promise((r) => setTimeout(r, 1500));
+        continue;
+      }
+      throw err;
     }
-    const err = new Error(detail) as Error & { status?: number };
-    err.status = res.status;
-    throw err;
   }
-  return (await res.json()) as T;
+  throw lastErr;
+}
+
+export async function fetchDashboard(city: CityFilter): Promise<DashboardResponse> {
+  const q = cityParam(city);
+  try {
+    return await fetchJson<DashboardResponse>(`/api/dashboard${q ? `?${q}` : ""}`);
+  } catch (err) {
+    const status = (err as { status?: number })?.status;
+    if (status !== 404) throw err;
+    const [trust, summary, trends, keywords, stores] = await Promise.all([
+      fetchTrustReport(),
+      fetchMorningSummary(city),
+      fetchTrends(city),
+      fetchKeywords(city),
+      fetchStores(),
+    ]);
+    return { trust, summary, trends, keywords, stores };
+  }
 }
 
 export function fetchTrustReport(): Promise<TrustReport> {

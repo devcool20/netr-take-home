@@ -91,6 +91,7 @@ CREATE TABLE IF NOT EXISTS serp_results (
 CREATE INDEX IF NOT EXISTS idx_serp_brand_day ON serp_results(brand, day);
 CREATE INDEX IF NOT EXISTS idx_serp_kw_day ON serp_results(keyword, day);
 CREATE INDEX IF NOT EXISTS idx_serp_store_day ON serp_results(store_id, day);
+CREATE INDEX IF NOT EXISTS idx_serp_pos_mismatch ON serp_results(position, is_store_mismatch, store_id, keyword, day);
 CREATE INDEX IF NOT EXISTS idx_slices_status ON crawl_slices(status);
 """
 

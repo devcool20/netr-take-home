@@ -4,12 +4,101 @@ from __future__ import annotations
 
 import math
 import sqlite3
+import threading
 from collections import defaultdict
 from typing import Any
 
-from .checks import run_trust_checks
+from .checks import get_db_version_key, run_trust_checks
 
 DCG_WEIGHTS = {pos: 1.0 / math.log2(pos + 1) for pos in range(1, 9)}
+
+_ANALYTICS_LOCK = threading.RLock()
+_TOP8_BASE_CACHE: dict[tuple[Any, ...], tuple[dict[tuple[str, str, str], dict[str, Any]], dict[tuple[str, str, str], list[dict[str, Any]]]]] = {}
+_TRENDS_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_SUMMARY_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_KEYWORDS_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+_STORES_CACHE: dict[tuple[Any, ...], dict[str, Any]] = {}
+
+
+def _cache_put(cache: dict[tuple[Any, ...], Any], key: tuple[Any, ...], value: Any, max_entries: int = 16) -> None:
+    if len(cache) >= max_entries:
+        cache.clear()
+    cache[key] = value
+
+
+def _load_all_measured_top8(
+    conn: sqlite3.Connection,
+    ver_key: tuple[Any, ...] | None,
+) -> tuple[dict[tuple[str, str, str], dict[str, Any]], dict[tuple[str, str, str], list[dict[str, Any]]]]:
+    """Load all measured non-empty Page-1 slices/rows once and cache by DB version."""
+    if ver_key is not None:
+        with _ANALYTICS_LOCK:
+            cached = _TOP8_BASE_CACHE.get(ver_key)
+            if cached is not None:
+                return cached
+
+    s_cur = conn.execute(
+        """
+        SELECT cs.store_id, st.name AS store_name, st.city, cs.keyword, kw.monthly_searches,
+               cs.day, cs.status, cs.expected_total,
+               CASE WHEN cs.expected_total >= 8 THEN 8 ELSE cs.expected_total END AS top8_slots
+        FROM crawl_slices cs
+        JOIN stores st ON st.store_id = cs.store_id
+        JOIN keywords kw ON kw.keyword = cs.keyword
+        JOIN crawl_pages p1 ON p1.store_id = cs.store_id AND p1.keyword = cs.keyword AND p1.day = cs.day AND p1.page = 1
+        WHERE p1.status = 'ok' AND cs.store_mismatch = 0 AND cs.expected_total > 0
+        """
+    )
+    s_cur.row_factory = None
+    slices: dict[tuple[str, str, str], dict[str, Any]] = {}
+    for sid, sname, s_city, kw, m_searches, day, status, exp_tot, t8_slots in s_cur.fetchall():
+        slices[(sid, kw, day)] = {
+            "store_id": sid,
+            "store_name": sname,
+            "city": s_city,
+            "keyword": kw,
+            "monthly_searches": m_searches,
+            "day": day,
+            "status": status,
+            "expected_total": exp_tot,
+            "top8_slots": t8_slots,
+        }
+
+    r_cur = conn.execute(
+        """
+        SELECT s.store_id, s.keyword, s.day,
+               s.position, s.product_id, s.title, s.brand, s.price, s.mrp,
+               s.in_stock, s.sponsored
+        FROM serp_results s
+        WHERE s.position <= 8 AND s.is_store_mismatch = 0
+        """
+    )
+    r_cur.row_factory = None
+    rows_by_slice: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
+    for sid, kw, day, pos, pid, title, brand, price, mrp, in_stock, sponsored in r_cur.fetchall():
+        key = (sid, kw, day)
+        if key in slices:
+            rows_by_slice[key].append(
+                {
+                    "store_id": sid,
+                    "keyword": kw,
+                    "day": day,
+                    "position": pos,
+                    "product_id": pid,
+                    "title": title,
+                    "brand": brand,
+                    "price": price,
+                    "mrp": mrp,
+                    "in_stock": in_stock,
+                    "sponsored": sponsored,
+                }
+            )
+
+    result = (slices, dict(rows_by_slice))
+    if ver_key is not None:
+        with _ANALYTICS_LOCK:
+            _cache_put(_TOP8_BASE_CACHE, ver_key, result, max_entries=8)
+    return result
 
 
 def _load_measured_top8_context(
@@ -19,71 +108,26 @@ def _load_measured_top8_context(
     city: str | None = None,
     store_id: str | None = None,
     keyword: str | None = None,
-) -> tuple[dict[tuple[str, str, str], dict[str, Any]], dict[tuple[str, str, str], list[sqlite3.Row]]]:
+) -> tuple[dict[tuple[str, str, str], dict[str, Any]], dict[tuple[str, str, str], list[dict[str, Any]]]]:
     """Load validly measured non-empty Top-8 slices and their Page-1 rows."""
     excluded_set = set(excluded_store_ids)
-
-    slice_filters = ["p1.status = 'ok'", "cs.store_mismatch = 0", "cs.expected_total > 0"]
-    params: list[Any] = []
-    if city:
-        slice_filters.append("st.city = ?")
-        params.append(city)
-    if store_id:
-        slice_filters.append("cs.store_id = ?")
-        params.append(store_id)
-    if keyword:
-        slice_filters.append("cs.keyword = ?")
-        params.append(keyword)
-
-    slice_rows = conn.execute(
-        f"""
-        SELECT cs.store_id, st.name AS store_name, st.city, cs.keyword, kw.monthly_searches,
-               cs.day, cs.status, cs.expected_total,
-               CASE WHEN cs.expected_total >= 8 THEN 8 ELSE cs.expected_total END AS top8_slots
-        FROM crawl_slices cs
-        JOIN stores st ON st.store_id = cs.store_id
-        JOIN keywords kw ON kw.keyword = cs.keyword
-        JOIN crawl_pages p1 ON p1.store_id = cs.store_id AND p1.keyword = cs.keyword AND p1.day = cs.day AND p1.page = 1
-        WHERE {' AND '.join(slice_filters)}
-        """,
-        params,
-    ).fetchall()
+    ver_key = get_db_version_key(conn)
+    all_slices, all_rows = _load_all_measured_top8(conn, ver_key)
 
     slices: dict[tuple[str, str, str], dict[str, Any]] = {}
-    for r in slice_rows:
-        if r["store_id"] in excluded_set and store_id != r["store_id"]:
+    rows_by_slice: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for k, meta in all_slices.items():
+        sid, kw, _day = k
+        if sid in excluded_set and store_id != sid:
             continue
-        slices[(r["store_id"], r["keyword"], r["day"])] = dict(r)
-
-    serp_filters = ["s.position <= 8", "s.is_store_mismatch = 0"]
-    serp_params: list[Any] = []
-    if city:
-        serp_filters.append("st.city = ?")
-        serp_params.append(city)
-    if store_id:
-        serp_filters.append("s.store_id = ?")
-        serp_params.append(store_id)
-    if keyword:
-        serp_filters.append("s.keyword = ?")
-        serp_params.append(keyword)
-
-    serp_rows = conn.execute(
-        f"""
-        SELECT s.store_id, st.name AS store_name, st.city, s.keyword, s.day,
-               s.position, s.product_id, s.title, s.brand, s.price, s.mrp,
-               s.in_stock, s.sponsored
-        FROM serp_results s
-        JOIN stores st ON st.store_id = s.store_id
-        WHERE {' AND '.join(serp_filters)}
-        """,
-        serp_params,
-    ).fetchall()
-
-    rows_by_slice: dict[tuple[str, str, str], list[sqlite3.Row]] = defaultdict(list)
-    for r in serp_rows:
-        key = (r["store_id"], r["keyword"], r["day"])
-        if key in slices:
-            rows_by_slice[key].append(r)
+        if city and meta["city"] != city:
+            continue
+        if store_id and sid != store_id:
+            continue
+        if keyword and kw != keyword:
+            continue
+        slices[k] = meta
+        rows_by_slice[k] = all_rows.get(k, [])
 
     return slices, rows_by_slice
 
@@ -333,6 +377,10 @@ def _compute_competitor_attribution(
             continue
 
         # Check which competitor(s) gained the most Top-8 SOV on this city x keyword
+        keys_by_day: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+        for k in keys:
+            keys_by_day[k[2]].append(k)
+
         for comp in brands:
             c_base = _compute_brand_kpis(base_keys, slices, rows_by_slice, brand=comp)
             c_rec = _compute_brand_kpis(rec_keys, slices, rows_by_slice, brand=comp)
@@ -345,7 +393,7 @@ def _compute_competitor_attribution(
             # Detect exact start day where competitor Top-8 slots exceeded baseline average
             daily_slots: list[tuple[str, int, int]] = []
             for d in days:
-                d_keys = [k for k in keys if k[2] == d]
+                d_keys = keys_by_day.get(d, [])
                 kpis = _compute_brand_kpis(d_keys, slices, rows_by_slice, brand=comp)
                 daily_slots.append((d, kpis["organic_slots"], kpis["sponsored_slots"]))
 
@@ -400,15 +448,26 @@ def _compute_competitor_attribution(
 
 
 def get_trends(conn: sqlite3.Connection, *, city: str | None = None) -> dict[str, Any]:
+    ver_key = get_db_version_key(conn)
+    cache_key = (ver_key, city) if ver_key is not None else None
+    if cache_key is not None:
+        with _ANALYTICS_LOCK:
+            cached = _TRENDS_CACHE.get(cache_key)
+            if cached is not None:
+                return cached
+
     trust = run_trust_checks(conn)
     excluded = trust["excluded_store_ids"]
     slices, rows_by_slice = _load_measured_top8_context(conn, excluded_store_ids=excluded, city=city)
     days = trust["dimensions"]["day_range"]
-    all_days = sorted({k[2] for k in slices})
+    by_day: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    for k in slices:
+        by_day[k[2]].append(k)
+    all_days = sorted(by_day)
 
     daily: list[dict[str, Any]] = []
     for d in all_days:
-        d_keys = [k for k in slices if k[2] == d]
+        d_keys = by_day[d]
         kpis = _compute_brand_kpis(d_keys, slices, rows_by_slice, brand="Peakfuel")
         partial_on_day = sum(1 for k in d_keys if slices[k]["status"] == "partial")
         daily.append(
@@ -419,15 +478,27 @@ def get_trends(conn: sqlite3.Connection, *, city: str | None = None) -> dict[str
             }
         )
 
-    return {
+    res = {
         "city": city,
         "day_range": days,
         "excluded_store_ids": excluded,
         "daily": daily,
     }
+    if cache_key is not None:
+        with _ANALYTICS_LOCK:
+            _cache_put(_TRENDS_CACHE, cache_key, res)
+    return res
 
 
 def get_morning_summary(conn: sqlite3.Connection, *, city: str | None = None) -> dict[str, Any]:
+    ver_key = get_db_version_key(conn)
+    cache_key = (ver_key, city) if ver_key is not None else None
+    if cache_key is not None:
+        with _ANALYTICS_LOCK:
+            cached = _SUMMARY_CACHE.get(cache_key)
+            if cached is not None:
+                return cached
+
     trust = run_trust_checks(conn)
     excluded = trust["excluded_store_ids"]
     slices, rows_by_slice = _load_measured_top8_context(conn, excluded_store_ids=excluded, city=city)
@@ -476,7 +547,7 @@ def get_morning_summary(conn: sqlite3.Connection, *, city: str | None = None) ->
         )
 
     active_stores_count = len({k[0] for k in slices})
-    return {
+    res = {
         "brand": "Peakfuel",
         "city": city,
         "active_stores_count": active_stores_count,
@@ -510,9 +581,21 @@ def get_morning_summary(conn: sqlite3.Connection, *, city: str | None = None) ->
             "partial_page2_3_slices": trust["coverage"]["partial_page1_valid_slices"],
         },
     }
+    if cache_key is not None:
+        with _ANALYTICS_LOCK:
+            _cache_put(_SUMMARY_CACHE, cache_key, res)
+    return res
 
 
 def get_keyword_breakdown(conn: sqlite3.Connection, *, city: str | None = None) -> dict[str, Any]:
+    ver_key = get_db_version_key(conn)
+    cache_key = (ver_key, city) if ver_key is not None else None
+    if cache_key is not None:
+        with _ANALYTICS_LOCK:
+            cached = _KEYWORDS_CACHE.get(cache_key)
+            if cached is not None:
+                return cached
+
     trust = run_trust_checks(conn)
     excluded = trust["excluded_store_ids"]
     slices, rows_by_slice = _load_measured_top8_context(conn, excluded_store_ids=excluded, city=city)
@@ -521,11 +604,15 @@ def get_keyword_breakdown(conn: sqlite3.Connection, *, city: str | None = None) 
     base_days = set(all_days[:mid])
     rec_days = set(all_days[mid:])
 
+    by_kw: dict[str, list[tuple[str, str, str]]] = defaultdict(list)
+    for k in slices:
+        by_kw[k[1]].append(k)
+
     keywords = conn.execute("SELECT keyword, monthly_searches FROM keywords ORDER BY monthly_searches DESC").fetchall()
     out: list[dict[str, Any]] = []
     for kw_row in keywords:
         kw = kw_row["keyword"]
-        kw_keys = [k for k in slices if k[1] == kw]
+        kw_keys = by_kw.get(kw, [])
         base_keys = [k for k in kw_keys if k[2] in base_days]
         rec_keys = [k for k in kw_keys if k[2] in rec_days]
 
@@ -555,14 +642,25 @@ def get_keyword_breakdown(conn: sqlite3.Connection, *, city: str | None = None) 
             }
         )
 
-    return {
+    res = {
         "city": city,
         "excluded_store_ids": excluded,
         "keywords": out,
     }
+    if cache_key is not None:
+        with _ANALYTICS_LOCK:
+            _cache_put(_KEYWORDS_CACHE, cache_key, res)
+    return res
 
 
 def get_store_and_city_breakdown(conn: sqlite3.Connection) -> dict[str, Any]:
+    ver_key = get_db_version_key(conn)
+    if ver_key is not None:
+        with _ANALYTICS_LOCK:
+            cached = _STORES_CACHE.get(ver_key)
+            if cached is not None:
+                return cached
+
     trust = run_trust_checks(conn)
     excluded = set(trust["excluded_store_ids"])
     # Load all slices including S07 so store view can show S07 transparently marked as alias
@@ -629,12 +727,26 @@ def get_store_and_city_breakdown(conn: sqlite3.Connection) -> dict[str, Any]:
             }
         )
 
-    return {
+    res = {
         "excluded_store_ids": sorted(excluded),
         "duplicate_aliases": trust["duplicate_aliases"],
         "cities": city_items,
         "stores": store_items,
     }
+    if ver_key is not None:
+        with _ANALYTICS_LOCK:
+            _cache_put(_STORES_CACHE, ver_key, res, max_entries=8)
+    return res
+
+
+def warm_analytics_cache(conn: sqlite3.Connection) -> None:
+    """Pre-compute trust, store/city, and all city-scoped analytics caches at startup."""
+    run_trust_checks(conn)
+    get_store_and_city_breakdown(conn)
+    for city_scope in (None, "Bengaluru", "Pune"):
+        get_morning_summary(conn, city=city_scope)
+        get_trends(conn, city=city_scope)
+        get_keyword_breakdown(conn, city=city_scope)
 
 
 def get_drilldown(
