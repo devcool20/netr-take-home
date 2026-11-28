@@ -5,6 +5,11 @@ submission by divyanshu sharma.
 - **part 1 (`part1/`)**: direct-api crawler for zepto across 3 bengaluru localities x 10 keywords (`Amul` + full serp context), raw json captures, verified csvs, and half-page writeup.
 - **part 2 (`part2/`)**: end-to-end quick-commerce pipeline against `quickshelf_mock.py` for **peakfuel** (resumable crawler -> sqlite wal -> trust checks -> analytics -> fastapi -> next.js morning page + gemini ask-box + evals).
 
+## urls:
+
+- backend: https://netr-take-home.onrender.com/
+- frontend: https://frontend-wheat-xi-97.vercel.app/
+
 ---
 
 ## repo layout
