@@ -1,0 +1,18 @@
+part2/frontend/src/app/globals.css
+  h_19ce13e54ae879 134-336,345-355
+part2/frontend/src/components/SymbolEffects.tsx
+  h_19ce13e54ae879 5-8,15-16,19-21,24,27-34,37-50,52-54,57-128
+part2/frontend/src/components/TopBar.tsx
+  h_19ce13e54ae879 48-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b9934cfaaab332c37313b0ce866366fabefb5ce",
+  "prompts": {},
+  "humans": {
+    "h_19ce13e54ae879": {
+      "author": "devcool20 <sharmadivyanshu265@gmail.com>"
+    }
+  }
+}
