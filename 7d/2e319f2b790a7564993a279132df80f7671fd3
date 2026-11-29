@@ -1,0 +1,30 @@
+.gitignore
+  h_19ce13e54ae879 28
+part2/frontend/src/app/globals.css
+  h_19ce13e54ae879 21-28
+part2/frontend/src/app/page.tsx
+  h_19ce13e54ae879 237-238,240,258-260,377,401,551-554,556,561,565,576,585,596,689,692-693,701,709-798,897
+part2/frontend/src/components/AskDrawer.tsx
+  h_19ce13e54ae879 128,133,135,137,166,243,245
+part2/frontend/src/components/DrilldownModal.tsx
+  h_19ce13e54ae879 171-172,175,189,194,241,250
+part2/frontend/src/components/FloatingAskBar.tsx
+  h_19ce13e54ae879 60,62,68,70-72,80,90-91
+part2/frontend/src/components/TopBar.tsx
+  h_19ce13e54ae879 59-95,97-98,100-101,104,107,116,129,132
+part2/frontend/src/components/TrustModal.tsx
+  h_19ce13e54ae879 84-85,87-90,178,180
+part2/frontend/src/components/VisibilityTrendCard.tsx
+  h_19ce13e54ae879 56,59-60,76,80,91,104-110,116
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7d2e319f2b790a7564993a279132df80f7671fd3",
+  "prompts": {},
+  "humans": {
+    "h_19ce13e54ae879": {
+      "author": "devcool20 <sharmadivyanshu265@gmail.com>"
+    }
+  }
+}
