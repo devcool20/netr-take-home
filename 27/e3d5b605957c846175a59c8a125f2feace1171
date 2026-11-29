@@ -1,0 +1,24 @@
+part2/frontend/src/app/globals.css
+  h_19ce13e54ae879 21-46,363-472,482,492-499
+part2/frontend/src/app/page.tsx
+  h_19ce13e54ae879 33,228,237,280-282,346-348,350-351,353-374
+part2/frontend/src/components/AskDrawer.tsx
+  h_19ce13e54ae879 14,128,133,140,147,149,188
+part2/frontend/src/components/FloatingAskBar.tsx
+  h_19ce13e54ae879 4-5,83
+part2/frontend/src/components/SymbolEffects.tsx
+  h_19ce13e54ae879 134-265,268
+part2/frontend/src/components/TopBar.tsx
+  h_19ce13e54ae879 3,6,40-57,59-63,65-70,74,77,79-88,94-96,99,101-103,113,117,119-122,139-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "27e3d5b605957c846175a59c8a125f2feace1171",
+  "prompts": {},
+  "humans": {
+    "h_19ce13e54ae879": {
+      "author": "devcool20 <sharmadivyanshu265@gmail.com>"
+    }
+  }
+}
