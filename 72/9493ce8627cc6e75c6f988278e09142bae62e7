@@ -1,0 +1,14 @@
+part2/frontend/src/components/TopBar.tsx
+  h_19ce13e54ae879 60,62,74,77,117,124,134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "729493ce8627cc6e75c6f988278e09142bae62e7",
+  "prompts": {},
+  "humans": {
+    "h_19ce13e54ae879": {
+      "author": "devcool20 <sharmadivyanshu265@gmail.com>"
+    }
+  }
+}
