@@ -56,25 +56,55 @@ export function TopBar({
   }, [city]);
 
   return (
-    <div className="fixed top-3 left-3 right-3 sm:left-6 sm:right-6 z-40 pointer-events-none">
-      <header className="pointer-events-auto w-full max-w-[1360px] mx-auto h-14 px-3 sm:px-4 rounded-[18px] bg-white/85 backdrop-blur-2xl border border-black/[0.08] shadow-[0_8px_28px_rgba(17,24,39,0.07),0_1px_2px_rgba(17,24,39,0.04)] flex md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center justify-between gap-3">
-        {/* Clean Minimal Brand Lockup */}
-        <div className="group flex items-center gap-2.5 min-w-0 cursor-default md:justify-self-start">
-          <PeakfuelMonogram className="w-9 h-9 shrink-0 shadow-[0_3px_12px_rgba(0,122,255,0.22)] group-hover:scale-[1.04] transition-transform duration-200 rounded-[10px]" />
-          <div className="flex flex-col min-w-0">
-            <span className="text-[15px] font-bold tracking-[-0.02em] text-text-primary leading-none">
-              Peakfuel
-            </span>
-            <span className="mt-1 text-[11px] font-medium text-text-tertiary leading-none">
-              QuickShelf
-            </span>
+    <div className="fixed top-2.5 sm:top-3 left-2.5 right-2.5 sm:left-6 sm:right-6 z-40 pointer-events-none">
+      <header className="pointer-events-auto w-full max-w-[1360px] mx-auto px-3 py-2.5 md:py-0 md:h-14 sm:px-4 rounded-[18px] bg-white/85 backdrop-blur-2xl border border-black/[0.08] shadow-[0_8px_28px_rgba(17,24,39,0.07),0_1px_2px_rgba(17,24,39,0.04)] flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-stretch md:items-center justify-between gap-2 md:gap-3">
+        {/* Top Row on Mobile (Brand + Trust), Split via md:contents on Desktop */}
+        <div className="flex items-center justify-between gap-2 min-w-0 md:contents">
+          {/* Clean Minimal Brand Lockup */}
+          <div className="group flex items-center gap-2.5 min-w-0 cursor-default md:justify-self-start">
+            <PeakfuelMonogram className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 shadow-[0_3px_12px_rgba(0,122,255,0.22)] group-hover:scale-[1.04] transition-transform duration-200 rounded-[10px]" />
+            <div className="flex flex-col min-w-0">
+              <span className="text-[14px] sm:text-[15px] font-bold tracking-[-0.02em] text-text-primary leading-none">
+                Peakfuel
+              </span>
+              <span className="mt-1 text-[10px] sm:text-[11px] font-medium text-text-tertiary leading-none">
+                QuickShelf
+              </span>
+            </div>
           </div>
+
+          {/* Data Trust Pill (with Animated Trust Shield) */}
+          <button
+            type="button"
+            onClick={onOpenTrust}
+            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-black/[0.03] border border-black/[0.06] hover:bg-black/[0.055] transition-all text-text-primary shrink-0 md:order-3 md:justify-self-end whitespace-nowrap"
+          >
+            <TrustShieldSymbol
+              degraded={trust?.trust_status === "degraded"}
+              isLoading={isLoading}
+              className="w-4 h-4 shrink-0"
+            />
+            <span className="text-[12px] font-medium hidden xl:inline tnum">
+              {trust ? (
+                <>
+                  {top8Pct.toFixed(0)}% Top-8 Valid · {fullPct.toFixed(1)}% Full SERP ·{" "}
+                  {excludedCount > 0 ? `${excludedIds.join(", ")} Excluded` : "Clean"}
+                </>
+              ) : (
+                "Checking coverage..."
+              )}
+            </span>
+            <span className="text-[11px] sm:text-[12px] font-medium xl:hidden tnum">
+              {trust ? `Trust ${fullPct.toFixed(1)}%` : "Checking..."}
+            </span>
+            <ChevronRight className="w-3.5 h-3.5 text-text-secondary" />
+          </button>
         </div>
 
-        {/* Animated Sliding City Control (mathematically centered on md+) */}
+        {/* Animated Sliding City Control */}
         <nav
           aria-label="City filter"
-          className="relative flex items-center bg-black/[0.055] border border-black/[0.04] p-1 rounded-full shrink-0 md:justify-self-center"
+          className="relative grid grid-cols-3 md:flex items-center bg-black/[0.055] border border-black/[0.04] p-1 rounded-full w-full md:w-auto shrink-0 md:order-2 md:justify-self-center"
         >
           {pillStyle.ready && (
             <span
@@ -83,7 +113,7 @@ export function TopBar({
                 width: `${pillStyle.width}px`,
                 transform: `translateX(${pillStyle.left - 4}px)`,
               }}
-              className="absolute top-1 bottom-1 left-1 rounded-full bg-white shadow-[0_2px_8px_rgba(17,24,39,0.09)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
+              className="hidden md:block absolute top-1 bottom-1 left-1 rounded-full bg-white shadow-[0_2px_8px_rgba(17,24,39,0.09)] transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] pointer-events-none"
             />
           )}
           {CITIES.map((option) => {
@@ -96,10 +126,10 @@ export function TopBar({
                 }}
                 type="button"
                 onClick={() => onCityChange(option)}
-                className={`relative z-10 px-3.5 py-1 rounded-full text-[12px] font-semibold transition-colors duration-200 ${
+                className={`relative z-10 px-2.5 md:px-3.5 py-1 rounded-full text-[12px] font-semibold text-center whitespace-nowrap transition-colors duration-200 ${
                   active
                     ? pillStyle.ready
-                      ? "text-text-primary"
+                      ? "bg-white md:bg-transparent shadow-pill md:shadow-none text-text-primary"
                       : "bg-white text-text-primary shadow-pill"
                     : "text-text-secondary hover:text-text-primary"
                 }`}
@@ -109,33 +139,6 @@ export function TopBar({
             );
           })}
         </nav>
-
-        {/* Data Trust Pill (with Animated Trust Shield) */}
-        <button
-          type="button"
-          onClick={onOpenTrust}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/[0.03] border border-black/[0.06] hover:bg-black/[0.055] transition-all text-text-primary shrink-0 md:justify-self-end whitespace-nowrap"
-        >
-          <TrustShieldSymbol
-            degraded={trust?.trust_status === "degraded"}
-            isLoading={isLoading}
-            className="w-4 h-4 shrink-0"
-          />
-          <span className="text-[12px] font-medium hidden xl:inline tnum">
-            {trust ? (
-              <>
-                {top8Pct.toFixed(0)}% Top-8 Valid · {fullPct.toFixed(1)}% Full SERP ·{" "}
-                {excludedCount > 0 ? `${excludedIds.join(", ")} Excluded` : "Clean"}
-              </>
-            ) : (
-              "Checking coverage..."
-            )}
-          </span>
-          <span className="text-[12px] font-medium xl:hidden tnum">
-            {trust ? `Trust ${fullPct.toFixed(1)}%` : "Checking..."}
-          </span>
-          <ChevronRight className="w-3.5 h-3.5 text-text-secondary" />
-        </button>
       </header>
     </div>
   );

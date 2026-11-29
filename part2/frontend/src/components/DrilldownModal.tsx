@@ -168,11 +168,11 @@ export function DrilldownModal({
   const isLegitEmpty = activeSlice && activeSlice.expected_total === 0;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/25 backdrop-blur-md p-4 sm:p-6 flex items-start justify-center">
-      <div className="w-full max-w-[1140px] bg-surface-card rounded-sheet shadow-sheet border border-black/[0.06] p-6 sm:p-8 space-y-6 my-4 sf-appear">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/25 backdrop-blur-md p-2.5 sm:p-6 flex items-start justify-center">
+      <div className="w-full max-w-[1140px] bg-surface-card rounded-[22px] sm:rounded-sheet shadow-sheet border border-black/[0.06] p-4 sm:p-8 space-y-5 sm:space-y-6 my-2 sm:my-4 sf-appear">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-1.5 min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="px-2.5 py-0.5 rounded-full bg-system-blue/10 text-system-blue text-[11px] font-semibold uppercase tracking-wide">
                 QuickShelf SERP Drill-Down
@@ -186,12 +186,12 @@ export function DrilldownModal({
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <select
                 aria-label="Select keyword"
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                className="text-[24px] font-bold tracking-tight text-text-primary bg-transparent border-b border-black/10 focus:outline-none focus:border-system-blue pr-2"
+                className="max-w-full text-[20px] sm:text-[24px] font-bold tracking-tight text-text-primary bg-transparent border-b border-black/10 focus:outline-none focus:border-system-blue pr-2"
               >
                 {allKeywords.map((kw) => (
                   <option key={kw} value={kw}>
@@ -238,7 +238,7 @@ export function DrilldownModal({
           <div className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
             Store Node
           </div>
-          <div className="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-surface-container-low">
+          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-2xl bg-surface-container-low">
             {stores.map((s) => {
               const active = s.store_id === storeId;
               const lowStock = (s.overall.in_stock_pct ?? 100) < 90;
@@ -247,7 +247,7 @@ export function DrilldownModal({
                   key={s.store_id}
                   type="button"
                   onClick={() => setStoreId(s.store_id)}
-                  className={`px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all flex items-center gap-1.5 ${
                     active
                       ? "bg-surface-card text-text-primary shadow-pill"
                       : "text-text-secondary hover:text-text-primary"

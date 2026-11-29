@@ -234,10 +234,10 @@ export default function MorningCommandCenterPage() {
         onOpenTrust={() => setTrustOpen(true)}
       />
 
-      <main className="w-full pt-24 pb-40">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-6">
+      <main className="w-full pt-32 md:pt-24 pb-44 sm:pb-40">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-6 space-y-4 sm:space-y-6">
           {apiError && (
-            <div className="rounded-bento bg-system-red/10 border border-system-red/25 p-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-bento bg-system-red/10 border border-system-red/25 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3 text-[13px] text-system-red font-medium">
                 <AlertTriangle className="w-5 h-5 shrink-0" />
                 <span>
@@ -255,9 +255,9 @@ export default function MorningCommandCenterPage() {
           )}
 
           {/* 1. 30-SECOND HERO BRIEF */}
-          <section className="rounded-bento bg-surface-card border border-black/[0.06] shadow-bento hover:shadow-bento-hover transition-shadow p-6 sm:p-7 relative overflow-hidden">
-            <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
-              <div className="space-y-3.5 max-w-4xl">
+          <section className="rounded-bento bg-surface-card border border-black/[0.06] shadow-bento hover:shadow-bento-hover transition-shadow p-4 sm:p-7 relative overflow-hidden">
+            <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-4 sm:gap-6">
+              <div className="space-y-3 sm:space-y-3.5 max-w-4xl min-w-0">
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-medium text-text-secondary tnum">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-system-blue/10 text-system-blue font-semibold">
                     <Zap className="w-3 h-3" />
@@ -374,7 +374,7 @@ export default function MorningCommandCenterPage() {
                 </div>
               </div>
 
-              <div className="shrink-0 flex md:flex-col gap-2">
+              <div className="w-full md:w-auto shrink-0 grid grid-cols-2 md:flex md:flex-col gap-2">
                 <button
                   type="button"
                   onClick={handleExportBrief}
@@ -398,7 +398,7 @@ export default function MorningCommandCenterPage() {
           </section>
 
           {/* 2. 4-COLUMN BENTO KPI STRIP */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-5">
             {/* KPI 1: Organic Top-8 SOV */}
             <div className="rounded-bento bg-surface-card border border-black/[0.06] p-6 shadow-bento flex flex-col justify-between gap-4">
               <div className="flex items-center justify-between gap-2">
@@ -548,21 +548,21 @@ export default function MorningCommandCenterPage() {
 
           {/* 3. STOCK-FIRST ALERT BANNER (ALWAYS ABOVE COMPETITOR ATTRIBUTION) */}
           {topOos && (
-            <section className="rounded-bento bg-system-red/[0.05] border border-system-red/15 p-5 shadow-[0_4px_20px_rgba(255,59,48,0.06)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-start sm:items-center gap-3.5">
-                <div className="w-10 h-10 rounded-full bg-system-red/15 text-system-red flex items-center justify-center shrink-0">
-                  <PackageX className="w-5 h-5" />
+            <section className="rounded-bento bg-system-red/[0.05] border border-system-red/15 p-4 sm:p-5 shadow-[0_4px_20px_rgba(255,59,48,0.06)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-system-red/15 text-system-red flex items-center justify-center shrink-0">
+                  <PackageX className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="px-2.5 py-0.5 rounded-full bg-system-red text-white text-[11px] font-semibold uppercase tracking-wide">
                       STOCK-FIRST CHECK
                     </span>
-                    <span className="text-[16px] font-semibold text-text-primary">
+                    <span className="text-[15px] sm:text-[16px] font-semibold text-text-primary">
                       Hero SKU Out of Stock: {topOos.title} ({topOos.product_id})
                     </span>
                   </div>
-                  <p className="text-[13px] text-text-secondary tnum">
+                  <p className="text-[12.5px] sm:text-[13px] text-text-secondary tnum">
                     OOS across <strong className="text-text-primary">{oosStoresText || topOos.store_id}</strong>{" "}
                     on <strong>&lsquo;{topOos.keyword}&rsquo;</strong> ({topOos.monthly_searches.toLocaleString()} monthly
                     searches) · {topOos.oos_days} OOS days recorded ({topOos.first_oos_day}–{topOos.latest_oos_day}) — fix
@@ -573,7 +573,7 @@ export default function MorningCommandCenterPage() {
               <button
                 type="button"
                 onClick={() => openDrilldown(topOos.keyword, topOos.store_id, summary?.latest_day)}
-                className="px-4 py-2 rounded-full bg-white text-system-red text-[12px] font-semibold shadow-sm hover:bg-system-red/10 transition-colors flex items-center gap-1.5 shrink-0"
+                className="w-full md:w-auto justify-center px-4 py-2 rounded-full bg-white text-system-red text-[12px] font-semibold shadow-sm hover:bg-system-red/10 transition-colors flex items-center gap-1.5 shrink-0"
               >
                 <span>Inspect Stores</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -582,7 +582,7 @@ export default function MorningCommandCenterPage() {
           )}
 
           {/* 4. 2-COLUMN BENTO ROW: 14-DAY CHART + COMPETITOR ENCROACHMENT */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
             <VisibilityTrendCard
               daily={trends?.daily ?? []}
               baselineOrgPct={base?.organic_sov_pct ?? 0}
@@ -593,7 +593,7 @@ export default function MorningCommandCenterPage() {
               onSelectDay={(d) => openDrilldown(topOos?.keyword ?? "protein bar", topOos?.store_id ?? "S04", d)}
             />
 
-            <div className="lg:col-span-5 rounded-bento bg-surface-card border border-black/[0.06] p-6 shadow-bento flex flex-col justify-between gap-4">
+            <div className="lg:col-span-5 rounded-bento bg-surface-card border border-black/[0.06] p-4 sm:p-6 shadow-bento flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center justify-between">
                   <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
@@ -686,11 +686,11 @@ export default function MorningCommandCenterPage() {
           </section>
 
           {/* 5. KEYWORD & STORE PERFORMANCE TABLE */}
-          <section className="rounded-bento bg-surface-card border border-black/[0.06] p-6 shadow-bento space-y-4">
+          <section className="rounded-bento bg-surface-card border border-black/[0.06] p-4 sm:p-6 shadow-bento space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
                     Keyword Performance
                   </h2>
                   <span className="px-2.5 py-0.5 rounded-full bg-black/[0.05] text-text-tertiary text-[11px] font-semibold tnum">
@@ -698,7 +698,7 @@ export default function MorningCommandCenterPage() {
                   </span>
                 </div>
                 <p className="text-[12px] text-text-secondary mt-0.5">
-                  Sorted by monthly search volume — click any keyword to inspect store SERPs
+                  Sorted by monthly search volume — tap any keyword to inspect store SERPs
                 </p>
               </div>
               <span className="px-3 py-1.5 rounded-full bg-black/[0.05] text-[11px] font-medium text-text-secondary self-start sm:self-auto">
@@ -706,7 +706,96 @@ export default function MorningCommandCenterPage() {
               </span>
             </div>
 
-            <div className="overflow-x-auto">
+            {/* Mobile Inset Cards (< md) */}
+            <div className="md:hidden space-y-2.5 tnum">
+              {(keywordsResp?.keywords ?? []).map((kw) => {
+                const weightPct =
+                  totalSearchVolume > 0
+                    ? ((kw.monthly_searches / totalSearchVolume) * 100).toFixed(1)
+                    : "0.0";
+                const inStock = kw.overall.in_stock_pct;
+                const isEmptyCity = kw.overall.measured_slices === 0;
+                return (
+                  <button
+                    key={kw.keyword}
+                    type="button"
+                    onClick={() => openDrilldown(kw.keyword)}
+                    className="w-full text-left rounded-nested bg-canvas-background border border-black/[0.05] p-3.5 space-y-2.5 active:scale-[0.99] transition-transform"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[15px] font-semibold text-text-primary truncate">
+                          {kw.keyword}
+                        </div>
+                        <div className="text-[11px] text-text-tertiary">
+                          {kw.monthly_searches.toLocaleString()}/mo · {weightPct}% wt
+                          {kw.top_competitor ? ` · ${kw.top_competitor}` : ""}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isEmptyCity ? (
+                          <span className="px-2 py-0.5 rounded-full bg-black/[0.06] text-text-secondary text-[10px] font-semibold">
+                            0 Supply
+                          </span>
+                        ) : inStock == null ? (
+                          <span className="px-2 py-0.5 rounded-full bg-black/[0.05] text-text-tertiary text-[10px] font-semibold">
+                            No SKUs
+                          </span>
+                        ) : inStock < 90 ? (
+                          <span className="px-2 py-0.5 rounded-full bg-system-red/10 text-system-red text-[10px] font-semibold">
+                            {inStock.toFixed(1)}% OOS
+                          </span>
+                        ) : inStock < 94 ? (
+                          <span className="px-2 py-0.5 rounded-full bg-system-orange/15 text-tertiary text-[10px] font-semibold">
+                            {inStock.toFixed(1)}% Low
+                          </span>
+                        ) : (
+                          <span className="px-2 py-0.5 rounded-full bg-system-green/10 text-secondary text-[10px] font-semibold">
+                            {inStock.toFixed(1)}% OK
+                          </span>
+                        )}
+                        <ChevronRight className="w-4 h-4 text-text-tertiary" />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-black/[0.05] text-[12px]">
+                      <div>
+                        <span className="block text-[10px] text-text-tertiary uppercase">Org Top-8</span>
+                        <span className="font-semibold text-text-primary">
+                          {isEmptyCity ? "—" : `${kw.recent.organic_sov_pct.toFixed(1)}%`}
+                        </span>
+                        {!isEmptyCity && (
+                          <span
+                            className={`ml-1 text-[10px] font-semibold ${
+                              kw.organic_sov_delta_pp < -1
+                                ? "text-system-red"
+                                : kw.organic_sov_delta_pp > 1
+                                  ? "text-secondary"
+                                  : "text-text-tertiary"
+                            }`}
+                          >
+                            {formatDelta(kw.organic_sov_delta_pp, "", 1)}
+                          </span>
+                        )}
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-text-tertiary uppercase">Spon Top-8</span>
+                        <span className="font-semibold text-text-primary">
+                          {isEmptyCity ? "—" : `${kw.recent.sponsored_sov_pct.toFixed(1)}%`}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="block text-[10px] text-text-tertiary uppercase">DCG</span>
+                        <span className="font-semibold text-text-primary">
+                          {isEmptyCity ? "—" : kw.recent.top8_dcg.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <div className="min-w-[760px] divide-y divide-black/[0.05] bg-canvas-background rounded-nested p-2 tnum">
                 <div className="grid grid-cols-12 px-4 py-2.5 text-[11px] font-semibold text-text-tertiary uppercase tracking-wider">
                   <div className="col-span-4">Keyword · Monthly Searches</div>
@@ -805,7 +894,7 @@ export default function MorningCommandCenterPage() {
           </section>
 
           {/* 6. STORE FILL-RATE & S07 EXCLUSION CARDS */}
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
             {visibleStores.map((st) => (
               <button
                 key={st.store_id}

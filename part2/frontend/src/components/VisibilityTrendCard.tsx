@@ -53,11 +53,11 @@ export function VisibilityTrendCard({
   const partialCount = nov9?.partial_pages_2_3_slices ?? 0;
 
   return (
-    <div className="lg:col-span-7 rounded-bento bg-surface-card p-6 border border-black/[0.06] shadow-bento flex flex-col justify-between gap-5">
+    <div className="lg:col-span-7 rounded-bento bg-surface-card p-4 sm:p-6 border border-black/[0.06] shadow-bento flex flex-col justify-between gap-4 sm:gap-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-[-0.02em] text-text-primary">
               14-Day Visibility Trend
             </h2>
             <span className="text-[11px] font-medium text-text-tertiary tnum">
@@ -73,11 +73,11 @@ export function VisibilityTrendCard({
           </p>
         </div>
 
-        <div className="flex items-center bg-black/[0.05] p-1 rounded-full self-start sm:self-auto shrink-0">
+        <div className="grid grid-cols-2 sm:flex items-center bg-black/[0.05] p-1 rounded-full w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={() => setMode("sov")}
-            className={`px-3 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap transition-all ${
+            className={`px-3 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap text-center transition-all ${
               mode === "sov"
                 ? "bg-surface-card text-text-primary shadow-pill"
                 : "text-text-secondary hover:text-text-primary"
@@ -88,7 +88,7 @@ export function VisibilityTrendCard({
           <button
             type="button"
             onClick={() => setMode("dcg")}
-            className={`px-3 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap transition-all ${
+            className={`px-3 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap text-center transition-all ${
               mode === "dcg"
                 ? "bg-surface-card text-text-primary shadow-pill"
                 : "text-text-secondary hover:text-text-primary"
@@ -101,17 +101,19 @@ export function VisibilityTrendCard({
 
       {/* Nov 9 Data Trust Callout */}
       {partialCount > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-system-orange/10 border border-system-orange/20 text-[11px] font-medium text-tertiary">
-          <span className="flex items-center gap-2 tnum">
-            <span className="w-2 h-2 rounded-full bg-system-orange shrink-0" />
-            <strong>Nov 9:</strong> {partialCount} slices had Pages 2–3 fail (502) · Top-8 (Page 1)
-            remains 100% valid
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl sm:rounded-full bg-system-orange/10 border border-system-orange/20 text-[11px] font-medium text-tertiary">
+          <span className="flex items-start sm:items-center gap-2 tnum">
+            <span className="w-2 h-2 rounded-full bg-system-orange shrink-0 mt-1 sm:mt-0" />
+            <span>
+              <strong>Nov 9:</strong> {partialCount} slices had Pages 2–3 fail (502) · Top-8 (Page 1)
+              remains 100% valid
+            </span>
           </span>
           {onSelectDay && (
             <button
               type="button"
               onClick={() => onSelectDay("2026-11-09")}
-              className="text-system-blue hover:underline font-semibold"
+              className="text-system-blue hover:underline font-semibold shrink-0"
             >
               Inspect Nov 9 ›
             </button>

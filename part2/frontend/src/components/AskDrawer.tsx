@@ -125,16 +125,16 @@ export function AskDrawer({ open, onClose, thread, onSubmitQuestion }: AskDrawer
   };
 
   return (
-    <div className="fixed inset-0 top-[74px] z-50 flex justify-end p-2.5 sm:p-3">
+    <div className="fixed inset-0 top-0 md:top-[74px] z-50 flex justify-end p-2 sm:p-3">
       <button
         type="button"
         aria-label="Close Ask Peakfuel drawer"
         onClick={onClose}
-        className="fixed inset-0 top-[74px] bg-black/20 backdrop-blur-[2px]"
+        className="fixed inset-0 top-0 md:top-[74px] bg-black/20 backdrop-blur-[2px]"
       />
-      <aside className="relative z-10 w-full sm:w-[540px] max-w-full h-full bg-surface-card/95 backdrop-blur-2xl rounded-sheet overflow-hidden shadow-sheet border border-black/[0.08] flex flex-col sf-drawer-appear">
+      <aside className="relative z-10 w-full sm:w-[540px] max-w-full h-full bg-surface-card/95 backdrop-blur-2xl rounded-[22px] sm:rounded-sheet overflow-hidden shadow-sheet border border-black/[0.08] flex flex-col sf-drawer-appear">
         {/* Header */}
-        <div className="px-6 py-4 flex items-center justify-between border-b border-black/[0.06] bg-surface-frosted">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between border-b border-black/[0.06] bg-surface-frosted">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-9 h-9 rounded-full bg-system-blue/10 text-system-blue flex items-center justify-center shrink-0">
               <AskChatSymbol active={thread.some((t) => t.loading)} className="w-5 h-5" />
@@ -163,7 +163,7 @@ export function AskDrawer({ open, onClose, thread, onSubmitQuestion }: AskDrawer
         </div>
 
         {/* Thread */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 space-y-5 sm:space-y-6">
           {thread.length === 0 && (
             <div className="rounded-nested bg-surface-container-low p-5 text-[13px] text-text-secondary">
               Ask any plain-English question about Peakfuel&apos;s QuickShelf rankings, OOS alerts,
@@ -240,9 +240,9 @@ export function AskDrawer({ open, onClose, thread, onSubmitQuestion }: AskDrawer
                         onClick={() =>
                           setOpenTraceIds((prev) => ({ ...prev, [item.id]: !traceExpanded }))
                         }
-                        className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-black/[0.02] transition-colors"
+                        className="w-full px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-black/[0.02] transition-colors"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                           <CheckCircle2 className="w-4 h-4 text-system-green shrink-0" />
                           <span className="text-[12px] font-semibold text-text-primary tnum">
                             Verified Proof &amp; Tool Trace ·{" "}

@@ -81,13 +81,13 @@ export function TrustModal({ open, onClose, trust }: TrustModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/25 backdrop-blur-md p-4 sm:p-6 flex items-start justify-center">
-      <div className="w-full max-w-[880px] bg-surface-card rounded-sheet shadow-sheet border border-black/[0.06] p-6 sm:p-7 space-y-5 my-4 sf-appear">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/25 backdrop-blur-md p-2.5 sm:p-6 flex items-start justify-center">
+      <div className="w-full max-w-[880px] bg-surface-card rounded-[22px] sm:rounded-sheet shadow-sheet border border-black/[0.06] p-4 sm:p-7 space-y-4 sm:space-y-5 my-2 sm:my-4 sf-appear">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-[26px] font-semibold tracking-tight text-text-primary">
+        <div className="flex items-start justify-between gap-3 sm:gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[20px] sm:text-[26px] font-semibold tracking-tight text-text-primary">
                 Data Trust &amp; Coverage Gate
               </h2>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-system-green/15 text-secondary text-[12px] font-semibold">
@@ -175,9 +175,9 @@ export function TrustModal({ open, onClose, trust }: TrustModalProps) {
                 identical SERP rows with {alias.canonical_store_id} ({alias.canonical_name}).{" "}
                 {alias.action}.
               </p>
-              <div className="flex flex-wrap items-center gap-2.5 text-[11px] tnum">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] tnum">
                 {alias.signature_sha256 && (
-                  <span className="px-2.5 py-1 rounded-lg bg-surface-container font-mono text-text-primary">
+                  <span className="px-2.5 py-1 rounded-lg bg-surface-container font-mono text-text-primary break-all max-w-full">
                     SHA-256: {alias.signature_sha256}
                   </span>
                 )}

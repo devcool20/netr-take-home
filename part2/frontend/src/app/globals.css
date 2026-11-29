@@ -18,6 +18,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Netr-inspired light architectural grid background across entire viewport */
 .bg-netr-grid {
   background-color: #f3f4f6;
